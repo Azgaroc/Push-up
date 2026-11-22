@@ -267,6 +267,11 @@ else if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) document.body.classList.a
   </section>
 
   <div id="tab-home" class="tab-content">
+    <section class="panel plan-refresh-banner hidden" id="homePlanRefreshBanner" role="status" aria-live="polite" style="border-left:4px solid var(--warning);margin-bottom:.8rem;">
+      <div class="plan-refresh-title" style="font-weight:700;"></div>
+      <div class="plan-refresh-text" style="color:var(--muted);font-size:.85rem;margin-top:.3rem;"></div>
+      <button type="button" class="btn btn-primary plan-refresh-btn" style="width:100%;margin-top:.7rem;"></button>
+    </section>
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem;flex-wrap:wrap;gap:.3rem;">
       <div>
         <div style="display:flex;align-items:center;gap:.4rem;">
@@ -570,6 +575,11 @@ else if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) document.body.classList.a
     </div>
 
     <div id="planActive" class="hidden">
+      <section class="panel plan-refresh-banner hidden" id="planRefreshBanner" role="status" aria-live="polite" style="border-left:4px solid var(--warning);margin-bottom:.8rem;">
+      <div class="plan-refresh-title" style="font-weight:700;"></div>
+      <div class="plan-refresh-text" style="color:var(--muted);font-size:.85rem;margin-top:.3rem;"></div>
+      <button type="button" class="btn btn-primary plan-refresh-btn" style="width:100%;margin-top:.7rem;"></button>
+    </section>
       <section class="panel panel-featured" id="planTodaySummaryPanel">
         <div style="display:flex;align-items:center;gap:.4rem;color:var(--primary);font-weight:700;font-size:.8rem;letter-spacing:.03em;text-transform:uppercase;">
           <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg></span><span data-i18n="plan_today_session">Séance du jour</span>
@@ -1064,6 +1074,14 @@ fr: {
  plan_coach_forced_rest:"Ton coach IA a décidé d'imposer un repos aujourd'hui, même si c'est un jour d'entraînement prévu — récupération nécessaire d'après tes dernières séances.", plan_coach_forced_rest_short:"Repos imposé par le coach",
  plan_session_done_label:"Séance effectuée", plan_rest_time:"Temps de repos", plan_recent_history:"Historique récent",
  plan_view_full_history:"Voir l'historique complet",
+ plan_refresh_title_initial:"Ton plan n'est pas encore généré",
+ plan_refresh_text_initial:"Génère ton premier plan quand tu es prêt. Rien n'est envoyé tant que tu ne le demandes pas.",
+ plan_refresh_title_expired:"Ton plan doit être actualisé",
+ plan_refresh_text_expired:"Le plan enregistré ne couvre plus aujourd'hui. Tes données sont conservées et rien n'est envoyé tant que tu ne l'actualises pas.",
+ plan_refresh_title_event:"Ton plan peut être actualisé",
+ plan_refresh_text_event:"Un événement récent (jour manqué, séance difficile ou séance en avance) n'est pas encore pris en compte. Tes données sont conservées.",
+ plan_refresh_btn:"Actualiser le plan",
+ plan_refresh_btn_initial:"Générer mon plan",
  level_beginner:"Débutant", level_novice:"Novice", level_intermediate:"Intermédiaire", level_advanced:"Avancé", level_confirmed:"Confirmé", level_elite:"Élite",
  day_full_sun:"Dimanche", day_full_mon:"Lundi", day_full_tue:"Mardi", day_full_wed:"Mercredi", day_full_thu:"Jeudi", day_full_fri:"Vendredi", day_full_sat:"Samedi",
  month_short_0:"Jan", month_short_1:"Fév", month_short_2:"Mar", month_short_3:"Avr", month_short_4:"Mai", month_short_5:"Juin",
@@ -1189,6 +1207,14 @@ en: {
  plan_coach_forced_rest:"Your AI coach decided to enforce a rest day today, even though it's a scheduled training day — recovery needed based on your recent sessions.", plan_coach_forced_rest_short:"Rest enforced by coach",
  plan_session_done_label:"Session done", plan_rest_time:"Rest time", plan_recent_history:"Recent history",
  plan_view_full_history:"See full history",
+ plan_refresh_title_initial:"Your plan hasn't been generated yet",
+ plan_refresh_text_initial:"Generate your first plan when you're ready. Nothing is sent until you ask.",
+ plan_refresh_title_expired:"Your plan needs a refresh",
+ plan_refresh_text_expired:"The saved plan no longer covers today. Your data is kept and nothing is sent until you refresh it.",
+ plan_refresh_title_event:"Your plan can be refreshed",
+ plan_refresh_text_event:"A recent event (missed day, hard session or session done ahead) isn't reflected yet. Your data is kept.",
+ plan_refresh_btn:"Refresh plan",
+ plan_refresh_btn_initial:"Generate my plan",
  level_beginner:"Beginner", level_novice:"Novice", level_intermediate:"Intermediate", level_advanced:"Advanced", level_confirmed:"Proficient", level_elite:"Elite",
  day_full_sun:"Sunday", day_full_mon:"Monday", day_full_tue:"Tuesday", day_full_wed:"Wednesday", day_full_thu:"Thursday", day_full_fri:"Friday", day_full_sat:"Saturday",
  month_short_0:"Jan", month_short_1:"Feb", month_short_2:"Mar", month_short_3:"Apr", month_short_4:"May", month_short_5:"Jun",
@@ -1314,6 +1340,14 @@ es: {
  plan_coach_forced_rest:"Tu coach IA ha decidido imponer un descanso hoy, aunque sea un día de entrenamiento previsto — recuperación necesaria según tus últimas sesiones.", plan_coach_forced_rest_short:"Descanso impuesto por el coach",
  plan_session_done_label:"Sesión completada", plan_rest_time:"Tiempo de descanso", plan_recent_history:"Historial reciente",
  plan_view_full_history:"Ver historial completo",
+ plan_refresh_title_initial:"Tu plan aún no está generado",
+ plan_refresh_text_initial:"Genera tu primer plan cuando estés listo. No se envía nada hasta que lo pidas.",
+ plan_refresh_title_expired:"Tu plan necesita actualizarse",
+ plan_refresh_text_expired:"El plan guardado ya no cubre hoy. Tus datos se conservan y no se envía nada hasta que lo actualices.",
+ plan_refresh_title_event:"Tu plan puede actualizarse",
+ plan_refresh_text_event:"Un evento reciente (día perdido, sesión difícil o sesión adelantada) aún no se refleja. Tus datos se conservan.",
+ plan_refresh_btn:"Actualizar plan",
+ plan_refresh_btn_initial:"Generar mi plan",
  level_beginner:"Principiante", level_novice:"Novato", level_intermediate:"Intermedio", level_advanced:"Avanzado", level_confirmed:"Competente", level_elite:"Élite",
  day_full_sun:"Domingo", day_full_mon:"Lunes", day_full_tue:"Martes", day_full_wed:"Miércoles", day_full_thu:"Jueves", day_full_fri:"Viernes", day_full_sat:"Sábado",
  month_short_0:"Ene", month_short_1:"Feb", month_short_2:"Mar", month_short_3:"Abr", month_short_4:"May", month_short_5:"Jun",
@@ -1641,14 +1675,66 @@ async function generatePlanWithAI(payload){
 // "signal de fatigue/skip/avance" (voir renderPlanTab). Change uniquement quand
 // l'un de ces événements change vraiment (nouvelle séance, nouveau jour manqué,
 // nouvelle séance en avance) — pas à chaque simple visite de l'app.
-function computePlanRegenSignature(){
+// virtualSkipIso (optionnel) : date d'un jour manqué PAS ENCORE enregistré ; permet de calculer, sans rien écrire,
+// la signature qu'aurait l'historique une fois ce marqueur enregistré (voir getPlanRefreshStatus).
+function computePlanRegenSignature(virtualSkipIso){
   const lastReal=[...workouts].reverse().find(w=>w && w.source==='plan' && !isSkipMarker(w));
   const lastSkip=[...workouts].reverse().find(w=>w && isSkipMarker(w));
   return [
     lastReal ? `${lastReal.isoDate}:${lastReal.total}:${lastReal.difficulty||''}:${lastReal.targetDate||''}` : 'none',
-    lastSkip ? lastSkip.isoDate : 'none'
+    virtualSkipIso || (lastSkip ? lastSkip.isoDate : 'none')
   ].join('|');
 }
+
+// ---------- Actualisation du plan : calcul en LECTURE SEULE + action EXPLICITE ----------
+// getPlanRefreshStatus() ne touche ni au réseau, ni au stockage, ni à planProfile/workouts : elle reprend les conditions
+// qui déclenchaient auparavant une génération automatique (plan absent/expiré, ou jour manqué / séance difficile /
+// séance en avance pas encore pris en compte) mais se contente de les rapporter.
+function getPlanRefreshStatus(){
+  if(!planProfile) return {needed:false, kind:'none'};
+  const missedIso=getMissedPlanDayToRecord();
+  const covers=!!(planProfile.aiPlan && getAIPlanForDate(toLocalDateStr(new Date())));
+  if(!covers){
+    return planProfile.aiPlan ? {needed:true, kind:'expired', reason:'regular', missedIso} : {needed:true, kind:'initial', reason:'initial', missedIso};
+  }
+  const skipped=hasSkippedRecentPlanDay() || !!missedIso, hard=hasRecentHardSession(), ahead=hasCompletedAheadSession();
+  if(skipped || hard || ahead){
+    const signature=computePlanRegenSignature(missedIso);
+    if(planProfile.lastAiRegenSignature!==signature){
+      return {needed:true, kind:'event', reason: skipped ? 'skipped_day' : (hard ? 'was_hard' : 'ahead_session'), missedIso};
+    }
+  }
+  return {needed:false, kind:'none'};
+}
+function renderPlanRefreshBanners(){
+  let st={needed:false, kind:'none'};
+  try{ st=getPlanRefreshStatus(); }catch(e){}
+  const show=!!(st.needed && !planAIRegenInFlight);
+  document.querySelectorAll('.plan-refresh-banner').forEach(el=>{
+    el.classList.toggle('hidden', !show);
+    if(!show) return;
+    el.querySelector('.plan-refresh-title').textContent=t('plan_refresh_title_'+st.kind);
+    el.querySelector('.plan-refresh-text').textContent=t('plan_refresh_text_'+st.kind);
+    el.querySelector('.plan-refresh-btn').textContent=t(st.kind==='initial' ? 'plan_refresh_btn_initial' : 'plan_refresh_btn');
+  });
+}
+// Seul point d'entrée d'une actualisation du plan hors événements utilisateur directs (fin de séance, changement des
+// jours, création du plan). Le marqueur de jour manqué n'est enregistré qu'ici, jamais au simple affichage.
+async function manualPlanRefresh(){
+  if(planAIRegenInFlight || !planProfile) return;
+  const st=getPlanRefreshStatus();
+  if(!st.needed){ renderPlanRefreshBanners(); return; }
+  if(st.missedIso) recordSkippedPlanDay(st.missedIso);
+  const hasEvent=hasSkippedRecentPlanDay() || hasRecentHardSession() || hasCompletedAheadSession();
+  const signature=hasEvent ? computePlanRegenSignature() : null;
+  try{ await regeneratePlanFromAI(st.reason); }catch(e){}
+  if(signature && planProfile){ planProfile.lastAiRegenSignature=signature; savePlan(planProfile); }
+  renderPlanRefreshBanners();
+}
+document.addEventListener('click',(e)=>{
+  const b=(e.target && e.target.closest) ? e.target.closest('.plan-refresh-btn') : null;
+  if(b){ e.preventDefault(); manualPlanRefresh().catch(()=>{}); }
+});
 function buildPlanPromptContext(){
   // BUGFIX : les deux filtres ci-dessous n'avaient auparavant AUCUNE limite de
   // temps — ils remontaient TOUTE l'historique de l'app depuis le premier jour,
@@ -2140,39 +2226,17 @@ function renderPlanTab(){
   const onboarding=document.getElementById('planOnboarding');
   const active=document.getElementById('planActive');
   if(!planProfile){
+    renderPlanRefreshBanners();
     onboarding.classList.remove('hidden');
     active.classList.add('hidden');
     return;
   }
-  const missedPlanDayIso=getMissedPlanDayToRecord();
-  if(missedPlanDayIso) recordSkippedPlanDay(missedPlanDayIso);
-  const todayIsoForPlan = toLocalDateStr(new Date());
-  const planCoversToday = !!(planProfile.aiPlan && getAIPlanForDate(todayIsoForPlan));
-  // BUGFIX : cette condition restait vraie plusieurs jours d'affilée (ex :
-  // hasRecentHardSession() reste vrai 7 jours après une seule séance signalée
-  // difficile), donc CHAQUE visite de l'accueil ou du plan pendant cette
-  // fenêtre relançait une régénération complète auprès de l'IA — d'où les
-  // messages "Génération du plan..." / "Plan à jour" à répétition alors que
-  // rien de nouveau ne s'était produit depuis la dernière fois. On ne
-  // régénère plus que si l'événement réel qui déclenche la condition a
-  // changé depuis la dernière régénération (nouvelle séance, nouveau jour
-  // manqué, nouvelle séance en avance...), via une signature comparée à la
-  // dernière régénération effectuée.
-  if(!planCoversToday){
-    const regenReason = planProfile.aiPlan ? 'regular' : 'initial';
-    regeneratePlanFromAI(regenReason).catch(()=>{});
-  } else {
-    const skipped=hasSkippedRecentPlanDay(), hard=hasRecentHardSession(), ahead=hasCompletedAheadSession();
-    if(skipped || hard || ahead){
-      const regenSignature=computePlanRegenSignature();
-      if(planProfile.lastAiRegenSignature!==regenSignature){
-        const regenReason = skipped ? 'skipped_day' : (hard ? 'was_hard' : 'ahead_session');
-        regeneratePlanFromAI(regenReason).then(()=>{
-          if(planProfile){ planProfile.lastAiRegenSignature=regenSignature; savePlan(planProfile); }
-        }).catch(()=>{});
-      }
-    }
-  }
+  // DÉMARRAGE ET NAVIGATION SANS GÉNÉRATION : renderPlanTab() est appelée au chargement, à chaque changement d'onglet
+  // et après chaque modification de données. Elle ne doit JAMAIS appeler le réseau ni écrire de données de plan
+  // (ni plan, ni historique, ni marqueur de jour manqué, ni signature de régénération). Elle calcule seulement, en
+  // lecture seule, si le plan doit être actualisé (getPlanRefreshStatus) et l'affiche (renderPlanRefreshBanners).
+  // L'actualisation ne part que d'un geste explicite : bouton « Actualiser le plan » -> manualPlanRefresh().
+  renderPlanRefreshBanners();
   onboarding.classList.add('hidden');
   active.classList.remove('hidden');
   const planTabVisible = !document.getElementById('tab-plan').classList.contains('hidden');
@@ -2755,6 +2819,7 @@ document.getElementById('createPlanBtn').addEventListener('click',()=>{
   planProfile={maxReps,days:selectedDays,startDate:new Date().toISOString()};
   savePlan(planProfile);
   renderPlanTab();
+  regeneratePlanFromAI('initial').catch(()=>{}); // action explicite : création du plan
   showToast(t('toast_plan_created'));
   if(pushNotifEnabled){ getExistingPushSubscription().then(sub=>{ if(sub) syncPushPreferencesToServer(); }); }
 });
@@ -2847,6 +2912,7 @@ function initUserNicknameField(){
     planProfile={maxReps:tmpMaxReps,days:tmpDays,startDate:new Date().toISOString()};
     savePlan(planProfile);
     renderPlanTab();
+    regeneratePlanFromAI('initial').catch(()=>{}); // action explicite : fin de l'onboarding
     renderHomeTab();
     initUserNicknameField();
     document.getElementById('welcomeDoneTitle').textContent = tmpNickname ? t('onboarding_hi_name').replace('{name}',tmpNickname) : t('onboarding_hi');
@@ -3792,9 +3858,8 @@ function openCalendarDetail(iso){
       workouts[wIdx].total=newTotal;
       saveHistory();
       renderCalendar();
-      // Les données ayant changé, on laisse renderPlanTab() réévaluer si le
-      // plan doit être régénéré (déduplication automatique : ne redéclenche
-      // l'IA que si ça change réellement quelque chose, voir computePlanRegenSignature).
+      // Les données ayant changé, renderPlanTab() réévalue (en lecture seule) si le plan
+      // doit être actualisé et l'affiche ; aucune génération automatique (voir getPlanRefreshStatus).
       if(typeof renderPlanTab==='function') renderPlanTab();
       if(typeof renderHomeTab==='function') renderHomeTab();
       showToast(t('toast_session_updated'));
@@ -4136,8 +4201,8 @@ document.getElementById('resetCalendarBtn').addEventListener('click',async()=>{
   workouts.length=0;
   saveHistory();
   renderCalendar();renderStats();
-  // L'historique entier vient de changer : on laisse renderPlanTab()
-  // réévaluer si le plan doit être régénéré (déduplication automatique).
+  // L'historique entier vient de changer : renderPlanTab() réévalue (en lecture seule)
+  // si le plan doit être actualisé ; aucune génération automatique.
   if(typeof renderPlanTab==='function') renderPlanTab();
   if(typeof renderHomeTab==='function') renderHomeTab();
   document.getElementById('calendarDetailModal').classList.add('hidden');
