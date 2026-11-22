@@ -1613,7 +1613,11 @@ function loadPlan(){ try{return storageOk?JSON.parse(localStorage.getItem(PLAN_K
 function savePlan(plan){ if(storageOk) localStorage.setItem(PLAN_KEY,JSON.stringify(plan)); }
 let planProfile=loadPlan();
 let activeMode='plan';
-const AI_PLAN_API_URL = localStorage.getItem('AI_PLAN_API_URL') || 'https://pushup-plan-api.onrender.com/api/plan/generate';
+// Génération des plans : Worker Cloudflare. La surcharge localStorage ne concerne QUE ce point d'entrée.
+const PLAN_API_DEFAULT_URL = 'https://pushup-plan-api-preprod.guillaumetrupia.workers.dev/api/plan/generate';
+// Notifications (Web Push / FCM) + planification des rappels : restent sur Render.
+const RENDER_API_ORIGIN = 'https://pushup-plan-api.onrender.com';
+const AI_PLAN_API_URL = localStorage.getItem('AI_PLAN_API_URL') || PLAN_API_DEFAULT_URL;
 const AI_PLAN_MODEL = localStorage.getItem('AI_PLAN_MODEL') || 'gpt-4.1-mini';
 
 async function generatePlanWithAI(payload){
@@ -2991,7 +2995,7 @@ if(toggleVoiceBtn){
 // IMPORTANT : remplace cette clé par ta propre clé publique VAPID (générée avec
 // `npx web-push generate-vapid-keys` côté serveur). Voir NOTIFICATIONS_SETUP.md.
 const PUSH_VAPID_PUBLIC_KEY = "BJ2RqgTy0IVRdrTtHpMFf7DjNW5qUd1jX9FRpBEohzR-oJ6IQEuB7I8eQ-RsZ0DJJJqin5lBiKBdkbLI-GS_HNg";
-const NOTIF_API_ORIGIN = (()=>{ try{ return new URL(AI_PLAN_API_URL).origin; }catch(e){ return 'https://pushup-plan-api.onrender.com'; } })();
+const NOTIF_API_ORIGIN = RENDER_API_ORIGIN; // volontairement indépendant de AI_PLAN_API_URL
 const NOTIF_SUBSCRIBE_URL = NOTIF_API_ORIGIN + '/api/notifications/subscribe';
 const NOTIF_UNSUBSCRIBE_URL = NOTIF_API_ORIGIN + '/api/notifications/unsubscribe';
 const NOTIF_FCM_SUBSCRIBE_URL = NOTIF_API_ORIGIN + '/api/notifications/subscribe-fcm';
@@ -5244,8 +5248,9 @@ setInterval(() => {
 
 function warmUpBackend() {
   try {
-    const healthUrl = AI_PLAN_API_URL.replace('/api/plan/generate', '/api/health');
-    fetch(healthUrl, { method: 'GET', cache: 'no-store' }).catch(()=>{});
+    // Seul Render (notifications + cron) subit un démarrage à froid : on le réveille toujours,
+    // quelle que soit l'origine utilisée pour la génération des plans.
+    fetch(RENDER_API_ORIGIN + '/api/health', { method: 'GET', cache: 'no-store' }).catch(()=>{});
   } catch (_) {}
 }
 window.addEventListener('load', warmUpBackend);
