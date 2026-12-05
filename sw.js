@@ -33,11 +33,15 @@ self.addEventListener('push', (event) => {
 // Ouvre (ou remet au premier plan) l'app quand on tape sur la notification
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/';
+  // BUGFIX : l'application est servie sous /Push-up/ ; une adresse '/' ouvrait la racine du domaine, hors de l'application.
+  // On résout donc l'adresse par rapport au périmètre du service worker, et on ne réactive qu'une fenêtre de l'application.
+  const scope = self.registration.scope;
+  const requested = event.notification.data && event.notification.data.url;
+  const targetUrl = new URL(requested && requested !== '/' ? requested : './', scope).href;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if ('focus' in client) return client.focus();
+        if (client.url.startsWith(scope) && 'focus' in client) return client.focus();
       }
       if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
     })

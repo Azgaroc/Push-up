@@ -1,4 +1,4 @@
-<!-- v227 -->
+<!-- v228 -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -243,7 +243,7 @@ else if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) document.body.classList.a
 <div id="toast" style="position:fixed;left:1rem;right:1rem;bottom:calc(4.9rem + env(safe-area-inset-bottom));z-index:250;background:var(--text);color:var(--inv);padding:.9rem 1.1rem;border-radius:1rem;font-size:.9rem;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s ease;"></div>
 <div class="app" id="appRoot" style="display:none;">
   <header class="topbar" style="flex-direction:column;align-items:stretch;">
-    <div class="brand"><div class="logo"><img src="logo.jpg" alt="Push-Up logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"></div><div><h1>Push-Up</h1><p style="margin:0;font-size:.6rem;color:var(--muted);">v227</p></div></div>
+    <div class="brand"><div class="logo"><img src="logo.jpg" alt="Push-Up logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"></div><div><h1>Push-Up</h1><p style="margin:0;font-size:.6rem;color:var(--muted);">v228</p></div></div>
     <div class="home-quick-grid app-nav-grid" id="globalNavGrid">
       <button class="btn home-nav-btn" data-tab="home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg><span data-i18n="nav_home">Accueil</span></button>
       <button class="btn home-nav-btn" data-tab="plan"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="nav_plan">Plan</span></button>
@@ -621,6 +621,14 @@ else if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) document.body.classList.a
         </div>
         <div id="planCurrentSetInfo" style="color:var(--muted);font-size:.85rem;margin-top:-.2rem;">Série 1 / 1</div>
         <div id="planSetProgressInfo" style="color:var(--muted);font-size:.8rem;margin-top:.2rem;">0 / 0 pompes faites dans ce set</div>
+        <div id="planManualControls" class="hidden" style="margin-top:.6rem;flex-shrink:0;">
+          <div style="color:var(--muted);font-size:.8rem;" data-i18n="plan_manual_note">Mode manuel : saisissez vos pompes, puis validez la série.</div>
+          <div style="display:flex;justify-content:center;gap:1.5rem;margin:.5rem 0;">
+            <button type="button" id="planManualDec" class="icon-btn stepper-btn" aria-label="-1">−</button>
+            <button type="button" id="planManualInc" class="icon-btn stepper-btn" aria-label="+1">+</button>
+          </div>
+          <button type="button" id="planManualValidate" class="btn btn-primary" style="width:100%;" data-i18n="plan_manual_validate">Valider la série</button>
+        </div>
         <button id="stopPlanTrainingBtn" class="btn btn-danger hidden" style="width:100%;margin-top:.8rem;" data-i18n="plan_finish_training">Terminer l'entraînement</button>
         <div id="planRestPanel" class="hidden" style="margin-top:1rem;text-align:center;padding:1rem;background:var(--surface2);border-radius:1rem;">
           <div class="section-title" data-i18n="plan_rest_ongoing">Pause en cours</div>
@@ -743,7 +751,11 @@ else if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) document.body.classList.a
           <div class="pref-text">
             <div class="pref-title" data-i18n="profile_notif_time_label">Heure du rappel</div>
           </div>
-          <input type="time" id="pushNotifTimeInput" value="08:00" style="background:var(--surface2);border:1px solid var(--border);border-radius:.6rem;padding:.4rem .6rem;color:var(--text);font-size:1rem;font-weight:700;">
+          <input type="time" id="pushNotifTimeInput" value="08:00" style="width:auto;flex-shrink:0;background:var(--surface2);border:1px solid var(--border);border-radius:.6rem;padding:.4rem .6rem;color:var(--text);font-size:1rem;font-weight:700;">
+        </div>
+        <div id="notifStatusRow" class="pref-row hidden">
+          <div class="pref-text"><div id="notifStatus" class="pref-sub" role="status"></div></div>
+          <button type="button" id="notifRetryBtn" class="btn hidden" data-i18n="notif_retry">Réessayer</button>
         </div>
       </div>
     </section>
@@ -1064,12 +1076,14 @@ fr: {
  toast_session_updated:"Séance mise à jour.", toast_session_deleted:"Séance supprimée.",
  toast_max_reps_test:"Faites votre maximum de pompes en une série. le résultat mettra automatiquement à jour votre plan.",
  toast_level_updated:"Niveau mis à jour : {prev} → {max} pompes max. génération du nouveau plan...",
+ plan_manual_note:"Mode manuel : saisissez vos pompes, puis validez la série.", plan_manual_validate:"Valider la série", toast_plan_manual:"Caméra indisponible : séance en mode manuel.", toast_plan_manual_empty:"Ajoutez au moins une pompe avant de valider.",
+ notif_status_ok:"Rappel enregistré sur le serveur. La réception n'est pas encore garantie.", notif_status_pending:"Enregistrement du rappel…", notif_status_failed:"Rappel non activé : le serveur n'a pas confirmé l'enregistrement.", notif_status_stale:"Non confirmé : le serveur peut avoir l'ancien réglage, ou aucun.", notif_retry:"Réessayer", toast_notif_sync_failed:"Le serveur n'a pas confirmé le rappel. Réessayez dans une minute.", toast_notif_off_unconfirmed:"Notifications désactivées sur cet appareil ; le serveur n'a pas confirmé.",
  plan_set_info_default:"Série 1 / 1", training_series_done_label:"Série", plan_pushups_done_in_set:"Pompes faites dans ce set",
  toast_plan_session_started:"Séance plan lancée : {target} pompes pour le set 1.",
  home_week_label:"Semaine {n} sur {total} (cycle {cycle})",
  calendar_session_done:"Séance terminée", calendar_session_planned:"Séance planifiée", calendar_no_session_that_day:"Aucune séance ce jour-là",
  calendar_session_missed:"Séance manquée", calendar_session_missed_detail:"Aucune séance enregistrée ce jour-là (jour d'entraînement prévu).",
- plan_ai_active:"Plan IA actif", plan_pace_up:"Rythme accéléré · plus de volume aujourd'hui", plan_pace_down:"Rythme allégé · reprise en douceur", plan_pace_stable:"Rythme stable · volume habituel",
+ plan_ai_active:"Plan IA actif", plan_local_active:"Plan local actif", plan_active_generic:"Plan actif", plan_session_stopped_label:"Séance interrompue", plan_pace_up:"Rythme accéléré · plus de volume aujourd'hui", plan_pace_down:"Rythme allégé · reprise en douceur", plan_pace_stable:"Rythme stable · volume habituel",
  plan_no_session_today:"Aucune séance planifiée aujourd'hui. profitez du repos, ou faites une séance libre si vous en avez envie.",
  plan_coach_forced_rest:"Ton coach IA a décidé d'imposer un repos aujourd'hui, même si c'est un jour d'entraînement prévu — récupération nécessaire d'après tes dernières séances.", plan_coach_forced_rest_short:"Repos imposé par le coach",
  plan_session_done_label:"Séance effectuée", plan_rest_time:"Temps de repos", plan_recent_history:"Historique récent",
@@ -1197,12 +1211,14 @@ en: {
  toast_session_updated:"Session updated.", toast_session_deleted:"Session deleted.",
  toast_max_reps_test:"Do as many push-ups as you can in one set. the result will automatically update your plan.",
  toast_level_updated:"Level updated: {prev} → {max} max push-ups. generating your new plan...",
+ plan_manual_note:"Manual mode: enter your push-ups, then validate the set.", plan_manual_validate:"Validate set", toast_plan_manual:"Camera unavailable: manual session.", toast_plan_manual_empty:"Add at least one push-up before validating.",
+ notif_status_ok:"Reminder saved on the server. Delivery is not guaranteed yet.", notif_status_pending:"Saving reminder…", notif_status_failed:"Reminder not enabled: the server did not confirm it.", notif_status_stale:"Not confirmed: the server may have the old setting, or none.", notif_retry:"Retry", toast_notif_sync_failed:"The server did not confirm the reminder. Try again in a minute.", toast_notif_off_unconfirmed:"Notifications turned off on this device; the server did not confirm.",
  plan_set_info_default:"Set 1 / 1", training_series_done_label:"Set", plan_pushups_done_in_set:"Push-ups done in this set",
  toast_plan_session_started:"Plan session started: {target} push-ups for set 1.",
  home_week_label:"Week {n} of {total} (cycle {cycle})",
  calendar_session_done:"Session complete", calendar_session_planned:"Session planned", calendar_no_session_that_day:"No session that day",
  calendar_session_missed:"Missed session", calendar_session_missed_detail:"No session recorded that day (a training day was planned).",
- plan_ai_active:"AI plan active", plan_pace_up:"Faster pace · more volume today", plan_pace_down:"Lighter pace · easing back in", plan_pace_stable:"Steady pace · usual volume",
+ plan_ai_active:"AI plan active", plan_local_active:"Local plan active", plan_active_generic:"Plan active", plan_session_stopped_label:"Session stopped", plan_pace_up:"Faster pace · more volume today", plan_pace_down:"Lighter pace · easing back in", plan_pace_stable:"Steady pace · usual volume",
  plan_no_session_today:"No session planned today. enjoy the rest, or do a free session if you feel like it.",
  plan_coach_forced_rest:"Your AI coach decided to enforce a rest day today, even though it's a scheduled training day — recovery needed based on your recent sessions.", plan_coach_forced_rest_short:"Rest enforced by coach",
  plan_session_done_label:"Session done", plan_rest_time:"Rest time", plan_recent_history:"Recent history",
@@ -1330,12 +1346,14 @@ es: {
  toast_session_updated:"Sesión actualizada.", toast_session_deleted:"Sesión eliminada.",
  toast_max_reps_test:"Haz el máximo de flexiones posible en una serie. el resultado actualizará tu plan automáticamente.",
  toast_level_updated:"Nivel actualizado: {prev} → {max} flexiones máx. generando tu nuevo plan...",
+ plan_manual_note:"Modo manual: introduce tus flexiones y valida la serie.", plan_manual_validate:"Validar serie", toast_plan_manual:"Cámara no disponible: sesión manual.", toast_plan_manual_empty:"Añade al menos una flexión antes de validar.",
+ notif_status_ok:"Recordatorio guardado en el servidor. La recepción aún no está garantizada.", notif_status_pending:"Guardando el recordatorio…", notif_status_failed:"Recordatorio no activado: el servidor no lo confirmó.", notif_status_stale:"Sin confirmar: el servidor puede tener el ajuste anterior, o ninguno.", notif_retry:"Reintentar", toast_notif_sync_failed:"El servidor no confirmó el recordatorio. Reinténtalo en un minuto.", toast_notif_off_unconfirmed:"Notificaciones desactivadas en este dispositivo; el servidor no lo confirmó.",
  plan_set_info_default:"Serie 1 / 1", training_series_done_label:"Serie", plan_pushups_done_in_set:"Flexiones hechas en esta serie",
  toast_plan_session_started:"Sesión del plan iniciada: {target} flexiones para la serie 1.",
  home_week_label:"Semana {n} de {total} (ciclo {cycle})",
  calendar_session_done:"Sesión completada", calendar_session_planned:"Sesión planificada", calendar_no_session_that_day:"Ninguna sesión ese día",
  calendar_session_missed:"Sesión perdida", calendar_session_missed_detail:"No se registró ninguna sesión ese día (día de entrenamiento previsto).",
- plan_ai_active:"Plan IA activo", plan_pace_up:"Ritmo más rápido · más volumen hoy", plan_pace_down:"Ritmo más ligero · retomando con calma", plan_pace_stable:"Ritmo estable · volumen habitual",
+ plan_ai_active:"Plan IA activo", plan_local_active:"Plan local activo", plan_active_generic:"Plan activo", plan_session_stopped_label:"Sesión interrumpida", plan_pace_up:"Ritmo más rápido · más volumen hoy", plan_pace_down:"Ritmo más ligero · retomando con calma", plan_pace_stable:"Ritmo estable · volumen habitual",
  plan_no_session_today:"No hay ninguna sesión planificada hoy. disfruta del descanso, o haz una sesión libre si te apetece.",
  plan_coach_forced_rest:"Tu coach IA ha decidido imponer un descanso hoy, aunque sea un día de entrenamiento previsto — recuperación necesaria según tus últimas sesiones.", plan_coach_forced_rest_short:"Descanso impuesto por el coach",
  plan_session_done_label:"Sesión completada", plan_rest_time:"Tiempo de descanso", plan_recent_history:"Historial reciente",
@@ -1394,6 +1412,7 @@ function refreshDynamicUI(){
   try{ if(typeof renderPlanTab==='function') renderPlanTab(); }catch(e){}
   try{ if(typeof renderCalendar==='function') renderCalendar(); }catch(e){}
   try{ if(typeof renderStats==='function') renderStats(); }catch(e){}
+  try{ renderNotifStatus(); }catch(e){}
 }
 function setAppLanguage(lang){
   if(lang!=='fr' && lang!=='en' && lang!=='es') return;
@@ -1617,17 +1636,10 @@ const storageOk=typeof localStorage!=='undefined';
 // l'utilisateur. Même principe de repli que loadPlan() : JSON invalide → [].
 function loadWorkoutsFromStorage(){ try{ return storageOk?JSON.parse(localStorage.getItem('pompes-workouts')||'[]'):[]; }catch(e){ return []; } }
 const workouts=loadWorkoutsFromStorage();
-// Répare les séances plan déjà enregistrées avec un objectif ("target") incohérent,
-// un bug survenu avant correction : pour une séance plan non ignorée, l'objectif
-// doit toujours correspondre au total réellement effectué (le mécanisme de comptage
-// garantit cette égalité pour toute séance menée à son terme).
-let __workoutsRepaired=false;
-workouts.forEach(w=>{
-  if(w && w.source==='plan' && !w.skipped && Number.isFinite(w.total) && w.total>0 && w.target!==w.total){
-    w.target=w.total;
-    __workoutsRepaired=true;
-  }
-});
+// BUGFIX : une ancienne "réparation" remplaçait ici l'objectif de chaque séance plan par le total réalisé :
+// une séance arrêtée à 23/40 devenait 23/23, donc 100 %. L'objectif enregistré n'est plus jamais réécrit.
+// Une séance arrêtée porte completed:false ; sans ce champ (anciennes séances), elle reste considérée terminée.
+function isStoppedSession(w){ return !!(w && w.completed===false); }
 // BUGFIX : workouts.slice(0,20) gardait les 20 PREMIÈRES séances jamais
 // enregistrées (les plus anciennes, car push() ajoute à la fin du tableau) et
 // perdait silencieusement toute séance au-delà de la 20e — l'utilisateur voyait
@@ -1637,7 +1649,6 @@ workouts.forEach(w=>{
 // (slice négatif), et on relève la limite à une taille raisonnable pour ne pas
 // perdre plusieurs mois d'historique (le stockage reste minime : quelques Ko).
 const HISTORY_MAX_ENTRIES=300;
-if(__workoutsRepaired){ try{ if(storageOk) localStorage.setItem('pompes-workouts',JSON.stringify(workouts.slice(-HISTORY_MAX_ENTRIES))); }catch(e){} }
 function saveHistory(){if(storageOk)localStorage.setItem('pompes-workouts',JSON.stringify(workouts.slice(-HISTORY_MAX_ENTRIES)))}
 
 // Gestion des onglets
@@ -1798,7 +1809,7 @@ function normalizeAIPlan(ai){
     restSeconds: Math.max(30, Math.round(Number(d.restSeconds)||60)),
     note: String(d.note||'')
   })).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.date));
-  return days.length ? {version:1, generatedAt:new Date().toISOString(), days} : null;
+  return days.length ? {version:1, source:ai.source==='local' ? 'local' : 'remote', generatedAt:new Date().toISOString(), days} : null;
 }
 
 let planAIRegenInFlight = false;
@@ -1971,7 +1982,7 @@ function buildFallbackAIPlan(reason='regular'){
       : t('plan_note_progressive');
     rows.push({date:toLocalDateStr(d), sets, restSeconds, note});
   }
-  return {version:1, generatedAt:new Date().toISOString(), days:rows};
+  return {version:1, source:'local', generatedAt:new Date().toISOString(), days:rows};
 }
 
 // BUGFIX : cette fonction s'appelait auparavant shouldMarkSkippedToday() et marquait
@@ -1988,6 +1999,9 @@ function getMissedPlanDayToRecord(){
   yesterday.setDate(yesterday.getDate()-1);
   if(!planProfile.days.includes(yesterday.getDay())) return null;
   const yIso=toLocalDateStr(yesterday);
+  // BUGFIX : un jour antérieur (ou égal) à la création du programme ne peut pas être "manqué". Sans ce contrôle, un
+  // programme tout neuf signalait aussitôt la veille comme manquée, puis l'enregistrait au premier "Actualiser le plan".
+  if(planProfile.startDate && yIso<=toLocalDateStr(new Date(planProfile.startDate))) return null;
   const alreadyLogged=workouts.some(w=>w && w.source==='plan' && w.isoDate===yIso);
   if(alreadyLogged) return null;
   if(isSkipDismissedForDate(yIso)) return null;
@@ -2054,8 +2068,8 @@ function hasCompletedAheadSession(){
   // dans ce cas, l'IA doit réadapter la séance de J+1 pour tenir compte de ce double effort.
   const todayIso=toLocalDateStr(new Date());
   const tomorrowIso=toLocalDateStr(new Date(Date.now()+86400000));
-  const doneToday=workouts.some(w=>w && w.source==='plan' && !w.skipped && w.isoDate===todayIso);
-  const doneAheadForTomorrow=workouts.some(w=>w && w.source==='plan' && w.targetDate===tomorrowIso);
+  const doneToday=workouts.some(w=>w && w.source==='plan' && !w.skipped && !isStoppedSession(w) && w.isoDate===todayIso);
+  const doneAheadForTomorrow=workouts.some(w=>w && w.source==='plan' && !isStoppedSession(w) && w.targetDate===tomorrowIso);
   return doneToday && doneAheadForTomorrow;
 }
 
@@ -2206,7 +2220,7 @@ function renderProfileTab(){
     const sessionsEl=document.getElementById('profileSummarySessions');
     const totalEl=document.getElementById('profileSummaryTotal');
     if(levelEl) levelEl.textContent=levelText;
-    if(sessionsEl) sessionsEl.textContent=profileStats.sessionCount;
+    if(sessionsEl) sessionsEl.textContent=profileStats.completedCount;
     if(totalEl) totalEl.textContent=profileStats.totalCumulative;
   }
   document.querySelectorAll('#planDaysChipsEdit .chip').forEach(ch=>{
@@ -2221,6 +2235,18 @@ function renderProfileTab(){
 // affiché normalement, seule une éventuelle balise HTML serait neutralisée.
 function escapeHtml(str){
   return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+// Avancement réel de la séance du jour. Une séance arrêtée garde une décimale et n'atteint jamais 100 %.
+function planDayPct(done, target, stopped){
+  if(!(target>0)) return 0;
+  const raw=(done/target)*100;
+  return stopped ? Math.min(99.9, Math.round(raw*10)/10) : Math.min(100, Math.round(raw));
+}
+function formatPct(pct){ return `${pct.toLocaleString(appLocale(),{maximumFractionDigits:1})}%`; }
+// Origine réelle du programme : seule une réponse du serveur autorise la mention « IA ».
+function planOriginLabel(){
+  const source=planProfile && planProfile.aiPlan && planProfile.aiPlan.source;
+  return t(source==='remote' ? 'plan_ai_active' : source==='local' ? 'plan_local_active' : 'plan_active_generic');
 }
 function renderPlanTab(){
   const onboarding=document.getElementById('planOnboarding');
@@ -2292,25 +2318,31 @@ function renderPlanTab(){
     const aiToday=applyAIPlanForToday(baseSets, ratio);
     const sets=aiToday.sets;
     const todayIsoStr=toLocalDateStr(new Date());
-    const todayWorkout=[...workouts].reverse().find(w=>w && w.source==='plan' && !w.skipped && (w.targetDate===todayIsoStr || (!w.targetDate && w.isoDate===todayIsoStr)));
-    todayCompleted=!!todayWorkout;
+    const todayList=[...workouts].reverse().filter(w=>w && w.source==='plan' && !w.skipped && (w.targetDate===todayIsoStr || (!w.targetDate && w.isoDate===todayIsoStr)));
+    // Une séance terminée prime ; sinon la dernière séance arrêtée du jour donne l'avancement.
+    const todayWorkout=todayList.find(w=>!isStoppedSession(w)) || todayList[0];
+    todayCompleted=!!todayWorkout && !isStoppedSession(todayWorkout);
+    const todayStopped=isStoppedSession(todayWorkout);
     // Une fois la séance faite, on affiche ce qui a réellement été réalisé,
     // pas une nouvelle suggestion générée après coup (ex. après un retour "difficile").
     const plannedTotal = sets.reduce((a,b)=>a+b,0);
     const displaySets = todayCompleted
       ? (Array.isArray(todayWorkout.sets) ? todayWorkout.sets.map(s=>s.reps) : [])
-      : sets;
+      : (todayStopped && Array.isArray(todayWorkout.planned) ? todayWorkout.planned : sets);
     displayTotal = todayCompleted ? (todayWorkout.total || displaySets.reduce((a,b)=>a+b,0)) : displaySets.reduce((a,b)=>a+b,0);
-    const finalTarget = todayCompleted ? (todayWorkout.target || plannedTotal) : plannedTotal;
-    window.lastTodayPlanSnapshot = {sets:displaySets.slice(), total:displayTotal, completed:todayCompleted, target:finalTarget};
+    const finalTarget = (todayCompleted || todayStopped) ? (todayWorkout.target || plannedTotal) : plannedTotal;
+    const doneTotal = (todayCompleted || todayStopped) ? (todayWorkout.total || 0) : 0;
+    window.lastTodayPlanSnapshot = {sets:displaySets.slice(), total:displayTotal, completed:todayCompleted, stopped:todayStopped, done:doneTotal, target:finalTarget};
     titleEl.innerHTML = todayCompleted
       ? `<span style="color:var(--primary);">✓ ${t('plan_session_done_label')}</span> · ${displaySets.length} ${t('training_series_unit')} · ${displayTotal} ${t('training_pushups')} ${t('home_total')}`
-      : `${displaySets.length} ${t('training_series_unit')} · ${displayTotal} ${t('training_pushups')} ${t('home_total')}`;
+      : todayStopped
+        ? `<span style="color:var(--warning);">${t('plan_session_stopped_label')}</span> · ${doneTotal}/${finalTarget} ${t('training_pushups')}`
+        : `${displaySets.length} ${t('training_series_unit')} · ${displayTotal} ${t('training_pushups')} ${t('home_total')}`;
     const restSecForToday = (aiToday && aiToday.restSeconds) || 60;
     displaySets.forEach((reps,i)=>{
       const row=document.createElement('div');
       row.style.cssText='display:flex;align-items:center;gap:.7rem;padding:.7rem .8rem;background:var(--surface2);border:1px solid var(--border);border-radius:1rem;';
-      const doneCount = todayCompleted ? reps : 0;
+      const doneCount = todayCompleted ? reps : (todayStopped ? ((todayWorkout.sets && todayWorkout.sets[i] && todayWorkout.sets[i].reps) || 0) : 0);
       const rightIcon = todayCompleted
         ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--success)" stroke-width="2.5" style="flex-shrink:0;"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>`
         : `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--muted)" stroke-width="2" style="flex-shrink:0;"><path d="M9 6l6 6-6 6"/></svg>`;
@@ -2404,7 +2436,7 @@ function renderPlanTab(){
       noteCard.style.marginTop='.6rem';
       noteCard.innerHTML=`
         <div style="display:flex;align-items:center;gap:.4rem;color:var(--primary);font-weight:700;font-size:.8rem;letter-spacing:.03em;text-transform:uppercase;">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 00-4 12.7V17a2 2 0 002 2h4a2 2 0 002-2v-2.3A7 7 0 0012 2z"/><path d="M9 21h6"/></svg><span>${t('plan_ai_active')}</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 00-4 12.7V17a2 2 0 002 2h4a2 2 0 002-2v-2.3A7 7 0 0012 2z"/><path d="M9 21h6"/></svg><span>${planOriginLabel()}</span>
         </div>
         <div style="display:flex;align-items:flex-start;gap:.4rem;margin-top:.5rem;">
           ${paceIconSvg}
@@ -2475,10 +2507,10 @@ function renderPlanTab(){
       } else {
         const snap2=window.lastTodayPlanSnapshot;
         const target = snap2 ? snap2.target : 0;
-        const done = (snap2 && snap2.completed) ? snap2.total : 0;
-        const pct = target>0 ? Math.min(100, Math.round((done/target)*100)) : 0;
+        const done = snap2 ? (snap2.done || 0) : 0;
+        const pct = planDayPct(done, target, snap2 && snap2.stopped);
         ringProgress.setAttribute('stroke-dashoffset', String(circumference-(circumference*pct/100)));
-        ringNumber.textContent=`${pct}%`;
+        ringNumber.textContent=formatPct(pct);
       }
     }
     if(startBtn){
@@ -2532,7 +2564,7 @@ function renderPlanTab(){
         return;
       }
       let total, setCountRow, dayNote='';
-      if(isToday && todayCompleted){
+      if(isToday && (todayCompleted || (window.lastTodayPlanSnapshot && window.lastTodayPlanSnapshot.stopped))){
         total = displayTotal;
         setCountRow = window.lastTodayPlanSnapshot ? window.lastTodayPlanSnapshot.sets.length : 0;
       }else{
@@ -2553,7 +2585,7 @@ function renderPlanTab(){
         setCountRow=daySets.length;
       }
       const isoStr=toLocalDateStr(d);
-      const alreadyDone = (isToday && todayCompleted) || workouts.some(w=>w.source==='plan' && !w.skipped && (w.targetDate===isoStr || (!w.targetDate && w.isoDate===isoStr)));
+      const alreadyDone = (isToday && todayCompleted) || workouts.some(w=>w.source==='plan' && !w.skipped && !isStoppedSession(w) && (w.targetDate===isoStr || (!w.targetDate && w.isoDate===isoStr)));
       row.innerHTML=`
         <div style="width:32px;height:32px;border-radius:50%;background:${alreadyDone?'var(--primary)':'var(--surface)'};color:${alreadyDone?'var(--inv)':'var(--muted)'};display:flex;align-items:center;justify-content:center;flex-shrink:0;">${alreadyDone?svgCheck:svgCal}</div>
         <div style="flex:1;">
@@ -2584,6 +2616,9 @@ let planSessionRepTarget=0;
 let planSessionRemaining=0;
 let planSessionCompleted=[];
 let planSessionRestSeconds=60;
+// Mode manuel d'une séance programmée (sans caméra) : les pompes sont saisies avec + / − et chaque série est validée.
+let planSessionManual=false;
+let planManualReps=0;
 let planTotalCount=0;
 let planRestActive=false;
 let planRestBeepedSeconds=new Set();
@@ -2662,12 +2697,13 @@ function updatePlanSessionUI(){
     return;
   }
   if(title) title.textContent=`${t('plan_today_session')} · ${Number.isFinite(planSessionSets.reduce((a,b)=>a+(Number.isFinite(b.total)?b.total:0),0)) ? planSessionSets.reduce((a,b)=>a+(Number.isFinite(b.total)?b.total:0),0) : 0} ${t('training_pushups')}`;
-  if(repEl) repEl.textContent=Number.isFinite(planSessionRemaining) ? planSessionRemaining : 0;
+  // En mode manuel le grand chiffre est le nombre saisi ; avec la caméra, c'est le nombre restant.
+  if(repEl) repEl.textContent=planSessionManual ? planManualReps : (Number.isFinite(planSessionRemaining) ? planSessionRemaining : 0);
   if(setInfo) setInfo.textContent=`${t('training_series_done_label')} ${planSessionIndex+1} / ${((planSessionSets[0]&&planSessionSets[0].sets)||[]).length || 1}`;
   const setProgressEl=document.getElementById('planSetProgressInfo');
   if(setProgressEl){
     const target=planSessionRepTarget||0;
-    const done=Math.max(0, target-(Number.isFinite(planSessionRemaining)?planSessionRemaining:target));
+    const done=planSessionManual ? planManualReps : Math.max(0, target-(Number.isFinite(planSessionRemaining)?planSessionRemaining:target));
     setProgressEl.textContent=`${done} / ${target} ${t('plan_pushups_done_in_set')}`;
   }
   updatePlanProgressRing();
@@ -2693,10 +2729,13 @@ async function startPlanSession(dateIso){
     showToast(t('toast_camera_activating'),2000);
     await startCamera();
   }
-  if(!cameraReady){
+  // BUGFIX : sans caméra (refus ou indisponibilité), la séance programmée ne démarrait pas du tout. startCamera() bascule
+  // alors en mode manuel : la séance démarre avec la saisie + / −.
+  if(!cameraReady && !manualMode){
     showToast(lastCameraDenialWasPermission ? cameraPermissionDeniedMessage() : t('toast_camera_denied'),4000);
     return;
   }
+  if(!cameraReady) showToast(t('toast_plan_manual'),4000);
   runPlanCountdown(()=>{ startPlanSessionInner(dateIso); });
 }
 
@@ -2730,14 +2769,17 @@ async function startPlanSessionInner(targetDateIso){
     restSecondsForSession = Number(aiDay.restSeconds)||60;
   }
   if(!safeSets.length) return;
-  if(!cameraReady){
+  const manual = !cameraReady && manualMode;
+  if(!cameraReady && !manual){
     showToast(t('toast_camera_denied'),4000);
     return;
   }
-  if(!autoCalibrate()){
+  if(!manual && !autoCalibrate()){
     showToast(t('toast_reposition_camera'),3000);
     return;
   }
+  planSessionManual=manual;
+  planManualReps=0;
   planSessionSets=[{week:intensity, sets:safeSets, total:safeSets.reduce((a,b)=>a+b,0)}];
   planSessionRestSeconds = Math.max(10, Math.round(restSecondsForSession));
   planSessionIndex=0;
@@ -2758,8 +2800,42 @@ async function startPlanSessionInner(targetDateIso){
   updatePlanScreenState();
 }
 
+// ----- Séance programmée en mode manuel -----
+function sumReps(list){ return list.reduce((a,b)=>a+b,0); }
+function refreshManualPlanSet(){
+  planTotalCount=sumReps(planSessionCompleted)+planManualReps;
+  planSessionRemaining=Math.max(0, planSessionRepTarget-planManualReps);
+  const totalEl=document.getElementById('planTotalCount');
+  if(totalEl) totalEl.textContent=planTotalCount;
+  updatePlanSessionUI();
+}
+function adjustManualPlanRep(delta){
+  if(!planSessionActive || !planSessionManual || planRestActive) return;
+  planManualReps=Math.max(0, Math.min(999, planManualReps+delta));
+  refreshManualPlanSet();
+}
+function validateManualPlanSet(){
+  if(!planSessionActive || !planSessionManual || planRestActive) return;
+  if(planManualReps<1){ showToast(t('toast_plan_manual_empty'),2500); return; }
+  const sets=planSessionSets[0].sets;
+  planSessionCompleted.push(planManualReps);
+  planManualReps=0;
+  if(planSessionIndex+1 >= sets.length){
+    planTotalCount=sumReps(planSessionCompleted);
+    finishPlanTraining(true);
+    return;
+  }
+  planSessionIndex++;
+  planSessionRepTarget=sets[planSessionIndex];
+  refreshManualPlanSet();
+  startPlanRest(planSessionRestSeconds, `${t('rest_before_set').replace('{n}',planSessionIndex+1)} · ${planSessionRepTarget} ${t('training_pushups')}`);
+}
+document.getElementById('planManualInc').addEventListener('click',()=>adjustManualPlanRep(1));
+document.getElementById('planManualDec').addEventListener('click',()=>adjustManualPlanRep(-1));
+document.getElementById('planManualValidate').addEventListener('click',validateManualPlanSet);
+
 function finishPlanRep(){
-  if(!planSessionActive) return false;
+  if(!planSessionActive || planSessionManual) return false;
   if(!Number.isFinite(planSessionRemaining)) planSessionRemaining = planSessionRepTarget || 0;
   if(planSessionRemaining<=0) return false;
   planSessionRemaining = Math.max(0, planSessionRemaining - 1);
@@ -2804,6 +2880,7 @@ function advancePlanSetAfterRest(){
 }
 document.getElementById('planCurrentRepValue').addEventListener('click',()=>{
   if(!planSessionActive || planRestActive) return;
+  if(planSessionManual){ adjustManualPlanRep(1); return; }
   if(finishPlanRep()){ beep(); triggerVibration(); }
 });
 
@@ -2821,7 +2898,7 @@ document.getElementById('createPlanBtn').addEventListener('click',()=>{
   renderPlanTab();
   regeneratePlanFromAI('initial').catch(()=>{}); // action explicite : création du plan
   showToast(t('toast_plan_created'));
-  if(pushNotifEnabled){ getExistingPushSubscription().then(sub=>{ if(sub) syncPushPreferencesToServer(); }); }
+  if(pushNotifEnabled){ syncPushPreferencesToServer().then(r=>{ if(!r.ok) showToast(t('toast_notif_sync_failed'),4000); }); }
 });
 
 
@@ -2846,7 +2923,7 @@ document.getElementById('savePlanSettingsBtn').addEventListener('click',()=>{
     // qui empêche tout double appel réseau concurrent.
     regeneratePlanFromAI('regular').catch(()=>{});
   }
-  if(pushNotifEnabled){ getExistingPushSubscription().then(sub=>{ if(sub) syncPushPreferencesToServer(); }); }
+  if(pushNotifEnabled){ syncPushPreferencesToServer().then(r=>{ if(!r.ok) showToast(t('toast_notif_sync_failed'),4000); }); }
 });
 const goToPlanFromProfileBtn=document.getElementById('goToPlanFromProfileBtn');
 if(goToPlanFromProfileBtn) goToPlanFromProfileBtn.addEventListener('click',()=>{
@@ -2858,10 +2935,13 @@ document.getElementById('resetPlanBtn').addEventListener('click',async()=>{
   savePlan(null);
   renderPlanTab();
   if(pushNotifEnabled){
-    await disablePushNotifications();
+    const serverOk = await disablePushNotifications();
     pushNotifEnabled=false;
+    notifSyncState='idle';
     localStorage.setItem('pref_push_notif','off');
+    localStorage.removeItem('pref_push_confirmed');
     updateNotifBtnUI();
+    if(!serverOk) showToast(t('toast_notif_off_unconfirmed'),4000);
   }
 });
 function getUserNickname(){
@@ -3091,26 +3171,80 @@ async function getExistingPushSubscription(){
   return await reg.pushManager.getSubscription();
 }
 
-// Renvoie au serveur les préférences actuelles (heure, jours, langue), sur le
-// bon canal selon qu'on est dans le navigateur (Web Push) ou l'APK (FCM).
-async function syncPushPreferencesToServer(){
-  const payload = {
+// ----- État réel de l'enregistrement des rappels -----
+// BUGFIX : l'envoi au serveur échouait en silence (et un refus HTTP passait pour un succès) : l'application annonçait des
+// rappels actifs sans que rien ne soit enregistré. Désormais seul un succès confirmé par le serveur est affiché comme tel.
+const NOTIF_TIMEOUT_MS = 45000; // le serveur gratuit peut mettre plusieurs dizaines de secondes à se réveiller
+let notifSyncState = 'idle';    // 'idle' | 'pending' | 'ok' | 'error'
+let notifSyncSeq = 0;
+let notifBusy = false;
+
+function notifPayload(){
+  return {
     time: pushNotifTime,
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     days: planProfile ? planProfile.days : [],
     lang: appLang
   };
+}
+function notifSignature(){ const p=notifPayload(); return [p.time, p.timezone, (p.days||[]).join(',')].join('|'); }
+function isNotifConfirmed(){ return localStorage.getItem('pref_push_confirmed')===notifSignature(); }
+
+async function postNotif(url, body){
+  const controller = new AbortController();
+  const timeoutId = setTimeout(()=>controller.abort(), NOTIF_TIMEOUT_MS);
+  try{
+    const res = await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
+    let data=null; try{ data=await res.json(); }catch(e){}
+    if(!res.ok || (data && (data.ok===false || data.error))) return {ok:false, reason:'http_'+res.status};
+    return {ok:true};
+  }catch(e){
+    return {ok:false, reason: e && e.name==='AbortError' ? 'timeout' : 'network'};
+  }finally{
+    clearTimeout(timeoutId);
+  }
+}
+
+// Renvoie au serveur les préférences actuelles (heure, jours, langue), sur le
+// bon canal selon qu'on est dans le navigateur (Web Push) ou l'APK (FCM).
+// Renvoie {ok} : ok=true UNIQUEMENT si le serveur a confirmé.
+async function syncPushPreferencesToServer(){
+  const seq = ++notifSyncSeq;
+  const signature = notifSignature();
+  notifSyncState='pending'; renderNotifStatus();
+  let result={ok:false, reason:'no_subscription'};
   try{
     if(IS_NATIVE_APP){
       const tok = localStorage.getItem('pref_push_fcm_token');
-      if(!tok) return;
-      await fetch(NOTIF_FCM_SUBSCRIBE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload, token: tok})});
+      if(tok) result = await postNotif(NOTIF_FCM_SUBSCRIBE_URL,{...notifPayload(), token: tok});
     } else {
       const sub = await getExistingPushSubscription();
-      if(!sub) return;
-      await fetch(NOTIF_SUBSCRIBE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload, subscription: sub})});
+      if(sub) result = await postNotif(NOTIF_SUBSCRIBE_URL,{...notifPayload(), subscription: sub});
     }
-  }catch(e){ /* échec silencieux : la synchro reprendra au prochain changement */ }
+  }catch(e){ result={ok:false, reason:'error'}; }
+  if(seq===notifSyncSeq){ // seule la demande la plus récente décide de l'affichage
+    notifSyncState = result.ok ? 'ok' : 'error';
+    if(result.ok) localStorage.setItem('pref_push_confirmed', signature);
+    else localStorage.removeItem('pref_push_confirmed');
+    renderNotifStatus();
+  }
+  return result;
+}
+
+function renderNotifStatus(){
+  const row=document.getElementById('notifStatusRow');
+  const text=document.getElementById('notifStatus');
+  const retry=document.getElementById('notifRetryBtn');
+  if(!row||!text||!retry) return;
+  let key=null, canRetry=false;
+  if(notifSyncState==='pending') key='notif_status_pending';
+  else if(pushNotifEnabled){
+    if(isNotifConfirmed() && notifSyncState!=='error') key='notif_status_ok';
+    else { key='notif_status_stale'; canRetry=true; }
+  } else if(notifSyncState==='error'){ key='notif_status_failed'; canRetry=true; }
+  row.classList.toggle('hidden', !key);
+  text.textContent = key ? t(key) : '';
+  retry.classList.toggle('hidden', !canRetry);
 }
 
 function updateNotifBtnUI(){
@@ -3123,6 +3257,8 @@ function updateNotifBtnUI(){
   btn.classList.toggle('on', pushNotifEnabled);
   if(timeRow) timeRow.classList.toggle('hidden', !pushNotifEnabled);
   if(timeInput) timeInput.value=pushNotifTime;
+  btn.setAttribute('aria-checked', pushNotifEnabled ? 'true' : 'false');
+  renderNotifStatus();
 }
 
 // ---- Chemin navigateur (Web Push / VAPID) ----
@@ -3142,7 +3278,8 @@ async function enablePushNotificationsWeb(){
         applicationServerKey: urlBase64ToUint8Array(PUSH_VAPID_PUBLIC_KEY)
       });
     }
-    await syncPushPreferencesToServer();
+    const result = await syncPushPreferencesToServer();
+    if(!result.ok){ showToast(t('toast_notif_sync_failed'),4000); return false; }
     return true;
   }catch(e){
     console.error('[push] enablePushNotificationsWeb failed:', e);
@@ -3151,20 +3288,17 @@ async function enablePushNotificationsWeb(){
   }
 }
 
+// Renvoie true si le serveur a confirmé la suppression (ou s'il n'y avait rien à supprimer).
 async function disablePushNotificationsWeb(){
+  let serverOk=true;
   try{
     const sub = await getExistingPushSubscription();
     if(sub){
-      try{
-        await fetch(NOTIF_UNSUBSCRIBE_URL,{
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({endpoint: sub.endpoint})
-        });
-      }catch(e){}
+      serverOk = (await postNotif(NOTIF_UNSUBSCRIBE_URL,{endpoint: sub.endpoint})).ok;
       await sub.unsubscribe();
     }
-  }catch(e){}
+  }catch(e){ serverOk=false; }
+  return serverOk;
 }
 
 // ---- Chemin APK natif (Firebase Cloud Messaging via Capacitor) ----
@@ -3173,16 +3307,19 @@ async function enablePushNotificationsNative(){
     const PN = window.Capacitor.Plugins.PushNotifications;
     const permStatus = await PN.requestPermissions();
     if(permStatus.receive !== 'granted'){ showToast(t('toast_notif_denied')); return false; }
+    if(PN.removeAllListeners) await PN.removeAllListeners(); // un nouvel essai ne doit pas empiler les écouteurs
     return await new Promise((resolve)=>{
       let settled=false;
+      const timeoutId=setTimeout(()=>{ if(settled) return; settled=true; showToast(t('toast_notif_error')); resolve(false); }, 20000);
       PN.addListener('registration', async (token)=>{
-        if(settled) return; settled=true;
+        if(settled) return; settled=true; clearTimeout(timeoutId);
         localStorage.setItem('pref_push_fcm_token', token.value);
-        await syncPushPreferencesToServer();
-        resolve(true);
+        const result = await syncPushPreferencesToServer();
+        if(!result.ok) showToast(t('toast_notif_sync_failed'),4000);
+        resolve(result.ok);
       });
       PN.addListener('registrationError', (err)=>{
-        if(settled) return; settled=true;
+        if(settled) return; settled=true; clearTimeout(timeoutId);
         console.error('[push] FCM registration error:', err);
         showToast(t('toast_notif_error'));
         resolve(false);
@@ -3197,22 +3334,16 @@ async function enablePushNotificationsNative(){
 }
 
 async function disablePushNotificationsNative(){
+  let serverOk=true;
   try{
     const tok = localStorage.getItem('pref_push_fcm_token');
-    if(tok){
-      try{
-        await fetch(NOTIF_FCM_UNSUBSCRIBE_URL,{
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({token: tok})
-        });
-      }catch(e){}
-    }
+    if(tok) serverOk = (await postNotif(NOTIF_FCM_UNSUBSCRIBE_URL,{token: tok})).ok;
     const PN = window.Capacitor.Plugins.PushNotifications;
     if(PN.removeAllListeners) await PN.removeAllListeners();
     if(PN.unregister) await PN.unregister();
     localStorage.removeItem('pref_push_fcm_token');
-  }catch(e){}
+  }catch(e){ serverOk=false; }
+  return serverOk;
 }
 
 // ---- Point d'entrée commun (choisit le bon canal selon la plateforme) ----
@@ -3225,23 +3356,38 @@ async function disablePushNotifications(){
 }
 
 const toggleNotifBtn=document.getElementById('toggleNotifBtn');
-if(toggleNotifBtn){
-  updateNotifBtnUI();
-  toggleNotifBtn.addEventListener('click', async ()=>{
+async function toggleNotifications(){
+  if(notifBusy) return;
+  notifBusy=true;
+  try{
     if(!pushNotifEnabled){
-      const ok = await enablePushNotifications();
-      if(!ok) return;
+      const ok = await enablePushNotifications(); // vrai seulement si le serveur a confirmé
+      if(!ok){ updateNotifBtnUI(); return; }
       pushNotifEnabled=true;
       localStorage.setItem('pref_push_notif','on');
       updateNotifBtnUI();
       showToast(t('toast_notif_enabled'));
     } else {
-      await disablePushNotifications();
+      const serverOk = await disablePushNotifications();
       pushNotifEnabled=false;
+      notifSyncState='idle';
       localStorage.setItem('pref_push_notif','off');
+      localStorage.removeItem('pref_push_confirmed');
       updateNotifBtnUI();
-      showToast(t('toast_notif_disabled'));
+      showToast(t(serverOk ? 'toast_notif_disabled' : 'toast_notif_off_unconfirmed'),4000);
     }
+  } finally { notifBusy=false; }
+}
+if(toggleNotifBtn){
+  updateNotifBtnUI();
+  toggleNotifBtn.addEventListener('click', toggleNotifications);
+}
+const notifRetryBtn=document.getElementById('notifRetryBtn');
+if(notifRetryBtn){
+  notifRetryBtn.addEventListener('click', async ()=>{
+    if(!pushNotifEnabled){ await toggleNotifications(); return; }
+    const result = await syncPushPreferencesToServer();
+    showToast(t(result.ok ? 'toast_notif_enabled' : 'toast_notif_sync_failed'),4000);
   });
 }
 const pushNotifTimeInput=document.getElementById('pushNotifTimeInput');
@@ -3249,7 +3395,10 @@ if(pushNotifTimeInput){
   pushNotifTimeInput.addEventListener('change', async ()=>{
     pushNotifTime = pushNotifTimeInput.value || '08:00';
     localStorage.setItem('pref_push_notif_time', pushNotifTime);
-    if(pushNotifEnabled) await syncPushPreferencesToServer();
+    if(pushNotifEnabled){
+      const result = await syncPushPreferencesToServer();
+      if(!result.ok) showToast(t('toast_notif_sync_failed'),4000);
+    }
   });
 }
 // Repère si l'utilisateur a révoqué la permission depuis les réglages du système
@@ -3269,7 +3418,8 @@ if(pushNotifTimeInput){
   // supprimait silencieusement l'abonnement et plus aucune notification n'arrivait,
   // sans que rien ne le signale à l'utilisateur ni ne le corrige automatiquement.
   if(pushNotifEnabled && planProfile){
-    try{ await syncPushPreferencesToServer(); }catch(e){}
+    const result = await syncPushPreferencesToServer();
+    if(!result.ok) showToast(t('toast_notif_sync_failed'),4000);
   }
 })();
 
@@ -3470,7 +3620,7 @@ function renderHomeTab(){
   const detailsRowEl=document.getElementById('homeTodayDetailsRow');
   const ringWrapEl=document.getElementById('homeTodayRingWrap');
   const restMessageEl=document.getElementById('homeTodayRestMessage');
-  let todayTotal=0, todayTarget=0, todayDone=0, isRestDay=false, setCount=0;
+  let todayTotal=0, todayTarget=0, todayDone=0, todayStopped=false, isRestDay=false, setCount=0;
   if(planProfile){
     renderPlanTab();
     const titleEl=document.getElementById('planTodayTitle');
@@ -3492,7 +3642,8 @@ function renderHomeTab(){
       setCount=snap.sets.length;
       todayTotal=snap.total;
       todayTarget=snap.target||snap.total;
-      todayDone = snap.completed ? snap.total : 0;
+      todayDone = snap.done || 0;
+      todayStopped = !!snap.stopped;
       if(summaryEl) summaryEl.textContent='';
       if(bigNumEl) bigNumEl.innerHTML=`${todayTotal}<span style="font-size:1.3rem;font-weight:700;color:var(--muted);"> ${t('training_pushups')}</span>`;
       if(setsLabelEl) setsLabelEl.textContent=`${setCount} ${t(setCount>1?'training_series_unit':'training_series_done_label')}`;
@@ -3524,9 +3675,9 @@ function renderHomeTab(){
       ringProgress.setAttribute('stroke-dashoffset', String(circumference));
       ringNumber.textContent='–%';
     } else {
-      const pct = todayTarget>0 ? Math.min(100, Math.round((todayDone/todayTarget)*100)) : 0;
+      const pct = planDayPct(todayDone, todayTarget, todayStopped);
       ringProgress.setAttribute('stroke-dashoffset', String(circumference-(circumference*pct/100)));
-      ringNumber.textContent=`${pct}%`;
+      ringNumber.textContent=formatPct(pct);
     }
   }
   const weekLabelEl=document.getElementById('homeProgressWeekLabel');
@@ -3555,7 +3706,7 @@ function renderHomeTab(){
     const curWeekEnd=new Date(curWeekStart); curWeekEnd.setDate(curWeekEnd.getDate()+6); curWeekEnd.setHours(23,59,59,999);
     const trainedDaysThisWeek=new Set();
     workouts.forEach(w=>{
-      if(!w||!w.isoDate||isSkipMarker(w)) return;
+      if(!w||!w.isoDate||isSkipMarker(w)||isStoppedSession(w)) return;
       const d=new Date(w.isoDate+'T00:00:00');
       if(d>=curWeekStart && d<=curWeekEnd) trainedDaysThisWeek.add(w.isoDate);
     });
@@ -3569,7 +3720,7 @@ function renderHomeTab(){
     if(badgesEl){
       badgesEl.innerHTML='';
       const items=[];
-      if(planProfile.aiPlan) items.push(`<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="var(--primary)" stroke-width="2" style="vertical-align:-1px;"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9 4h6"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg> ${t('plan_ai_active')}`);
+      if(planProfile.aiPlan) items.push(`<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="var(--primary)" stroke-width="2" style="vertical-align:-1px;"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9 4h6"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg> ${planOriginLabel()}`);
       if(paceInfoHome.pace==='down') items.push(`<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="var(--primary)" stroke-width="2" style="vertical-align:-1px;"><path d="M4 12h4l2-3 3 6 2-3h5"/></svg> ${t('badge_pace_light')}`);
       else if(paceInfoHome.pace==='up') items.push(`<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="var(--primary)" stroke-width="2" style="vertical-align:-1px;"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg> ${t('badge_pace_fast')}`);
       else items.push(`<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="var(--primary)" stroke-width="2" style="vertical-align:-1px;"><path d="M4 12h16"/></svg> ${t('badge_pace_stable')}`);
@@ -3605,10 +3756,11 @@ function renderHomeTab(){
     const d=new Date(w.isoDate+'T00:00:00');
     return d>=prevWeekStart && d<curWeekStart;
   });
+  const curDoneCount=curWorkouts.filter(w=>!isStoppedSession(w)).length;
   const curWeekTotal=curWorkouts.reduce((a,w)=>a+(w.total||0),0);
   const prevWeekTotal=prevWorkouts.reduce((a,w)=>a+(w.total||0),0);
   const weeklyGoal=planProfile ? (planProfile.days||[]).length : 0;
-  if(weekSessionsEl) weekSessionsEl.textContent=`${curWorkouts.length}/${weeklyGoal||curWorkouts.length}`;
+  if(weekSessionsEl) weekSessionsEl.textContent=`${curDoneCount}/${weeklyGoal||curDoneCount}`;
   if(weekTotalEl) weekTotalEl.textContent=curWeekTotal;
   if(weekProgressEl){
     if(prevWeekTotal>0){
@@ -3749,7 +3901,7 @@ function renderCalDaySummary(iso){
   if(dayWorkouts.length){
     const totalReps=dayWorkouts.reduce((a,w)=>a+(w.total||0),0);
     const totalSets=dayWorkouts.reduce((a,w)=>a+(w.sets?w.sets.length:0),0);
-    statusEl.textContent=t('calendar_session_done');
+    statusEl.textContent=t(dayWorkouts.every(isStoppedSession) ? 'plan_session_stopped_label' : 'calendar_session_done');
     statusEl.style.color='var(--primary)';
     detailEl.textContent=`${totalReps} ${t('training_pushups')} · ${totalSets} ${t(totalSets>1?'training_series_unit':'training_series_done_label')}`;
     detailEl.style.cursor='pointer';
@@ -3941,7 +4093,8 @@ function computeStats(){
   const byDay={};
   realWorkouts.forEach(w=>{ if(!w.isoDate) return; byDay[w.isoDate]=(byDay[w.isoDate]||0)+(w.total||0); });
   Object.entries(byDay).forEach(([iso,total])=>{if(total>bestDay.total) bestDay={iso,total};});
-  return {totalCumulative,recordSession,recordSet,sessionCount,average,bestDay,byDay};
+  const completedCount=realWorkouts.filter(w=>!isStoppedSession(w)).length;
+  return {totalCumulative,recordSession,recordSet,sessionCount,completedCount,average,bestDay,byDay};
 }
 
 function renderWeeklyProgressChart(){
@@ -4073,11 +4226,11 @@ function renderStats(){
   if(sessionBadgesGrid){
     sessionBadgesGrid.innerHTML='';
     SESSION_BADGE_LEVELS.forEach(level=>{
-      const unlocked=stats.sessionCount>=level;
+      const unlocked=stats.completedCount>=level;
       const badgeKey='session:'+level;
       const justUnlocked=unlocked && statsBadgesSeenInit && !statsBadgesSeen.has(badgeKey);
       if(unlocked) statsBadgesSeen.add(badgeKey);
-      const remainingSessions=Math.max(0, level-stats.sessionCount);
+      const remainingSessions=Math.max(0, level-stats.completedCount);
       const badgeLabel=unlocked ? level : `${remainingSessions} ${t(remainingSessions>1?'badge_sessions_plural':'badge_session_singular')}`;
       const badge=document.createElement('div');
       badge.style.cssText=`flex:0 0 auto;width:64px;text-align:center;opacity:${unlocked?1:0.3};`;
@@ -4503,6 +4656,13 @@ function handleCameraTrackEnded(){
   cameraDot.className='dot warn';
   movementLabel.textContent=t('camera_manual_mode');
   toggleSessionBtn.disabled=false; nextSetBtn.disabled=false; finishWorkoutBtn.disabled=false;
+  // Caméra perdue pendant une séance programmée : on poursuit en saisie manuelle, sans perdre les pompes déjà comptées.
+  if(planSessionActive && !planSessionManual){
+    planSessionManual=true;
+    planManualReps=Math.max(0, planSessionRepTarget-planSessionRemaining);
+    syncPlanUI();
+    updatePlanSessionUI();
+  }
   showToast(t('toast_camera_unavailable'),4500);
 }
 document.addEventListener('visibilitychange',()=>{
@@ -4760,8 +4920,15 @@ async function finishPlanTraining(completed){
     const isoDate=toLocalDateStr(now);
     const targetDateForPlan=planSessionTargetDate || isoDate;
     const durationMs=planSessionStartTime?(Date.now()-planSessionStartTime):0;
-    const doneSets=(planSessionSets[0]&&planSessionSets[0].sets ? planSessionSets[0].sets.slice(0,planSessionIndex+(completed?1:0)) : []).map((reps,i)=>({set:i+1,reps}));
-    const workout={date:now.toLocaleDateString(appLocale())+' '+now.toLocaleTimeString(appLocale(),{hour:'2-digit',minute:'2-digit'}),isoDate,targetDate:targetDateForPlan,total:planTotalCount,target:planSessionSets[0]?planSessionSets[0].total:planTotalCount,duration:formatDuration(durationMs),sets:doneSets,source:'plan'};
+    // En mode manuel on enregistre les nombres réellement saisis (série en cours comprise si la séance est arrêtée),
+    // et non les objectifs.
+    const doneSets=(planSessionManual
+      ? planSessionCompleted.concat(planManualReps>0?[planManualReps]:[])
+      : (planSessionSets[0]&&planSessionSets[0].sets ? planSessionSets[0].sets.slice(0,planSessionIndex+(completed?1:0)) : [])
+    ).map((reps,i)=>({set:i+1,reps}));
+    const workout={date:now.toLocaleDateString(appLocale())+' '+now.toLocaleTimeString(appLocale(),{hour:'2-digit',minute:'2-digit'}),isoDate,targetDate:targetDateForPlan,total:planTotalCount,target:planSessionSets[0]?planSessionSets[0].total:planTotalCount,duration:formatDuration(durationMs),sets:doneSets,source:'plan',completed:!!completed};
+    // Séance arrêtée : on garde les séries prévues, pour afficher l'avancement réel et pouvoir la relancer.
+    if(!completed && planSessionSets[0]) workout.planned=planSessionSets[0].sets.slice();
     planDoneSetsCount=doneSets.length;
     planDoneDuration=workout.duration;
     // Capture des records personnels AVANT d'enregistrer cette séance (via
@@ -4814,6 +4981,8 @@ async function finishPlanTraining(completed){
   }
   planTotalCount=0;
   planSessionTargetDate=null;
+  planSessionManual=false;
+  planManualReps=0;
   const totalEl=document.getElementById('planTotalCount');
   if(totalEl) totalEl.textContent='0';
   resetPlanSessionTimer();
@@ -4862,6 +5031,8 @@ function syncPlanUI(){
   if(stopBtn) stopBtn.classList.toggle('hidden', !planSessionActive);
   const metricsBlock=document.getElementById('planSessionMetrics');
   if(metricsBlock) metricsBlock.classList.toggle('hidden', !planSessionActive);
+  const manualBlock=document.getElementById('planManualControls');
+  if(manualBlock) manualBlock.classList.toggle('hidden', !(planSessionActive && planSessionManual));
   // Pendant une séance active, on masque tout ce qui n'est pas le compteur en cours :
   // titre de la séance du jour, détail des sets prévus, progression du plan, jours à venir.
   const hideDuringSession=['planTodayTitle','planTodaySummaryPanel','planProgressPanel','planFuturePanel'];
@@ -5126,7 +5297,9 @@ toggleSessionBtn.addEventListener('click',async()=>{
     if(!cameraReady && !manualMode){ showToast(t('toast_camera_denied'),4000); return; }
   }
   if(!sessionActive){if(toggleSessionBtn.dataset.countdownDone!=='1'){runFreeCountdown(()=>{toggleSessionBtn.dataset.countdownDone='1';toggleSessionBtn.click();});return;}delete toggleSessionBtn.dataset.countdownDone;if(cameraReady&&!autoCalibrate()){showToast(t('toast_reposition_camera'));return;}resetTracking();sessionActive=true;startSessionTimer();toggleSessionBtn.textContent=t('phase_paused');phaseEl.textContent=t('phase_in_progress');nextSetBtn.classList.remove('hidden');finishWorkoutBtn.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});speak(t('voice_set_start').replace('{n}',currentSet));}else{sessionActive=false;toggleSessionBtn.textContent=t('phase_start_short');phaseEl.textContent=t('phase_paused');}});
-nextSetBtn.addEventListener('click',()=>{if(setCount===0&&totalCount===0)return;nextSet();});
+// BUGFIX : en mode manuel (sans caméra) le compteur reste à 0 tant que la fenêtre de validation n'est pas ouverte, or
+// c'est elle qui porte les boutons +/- : "Série suivante" et "Fin entraînement" doivent donc l'ouvrir même à 0.
+nextSetBtn.addEventListener('click',()=>{if(setCount===0&&totalCount===0&&!manualMode)return;nextSet();});
 document.getElementById('incrementRep').addEventListener('click',()=>{pendingReps++;document.getElementById('validateCount').textContent=pendingReps;});
 document.getElementById('decrementRep').addEventListener('click',()=>{pendingReps=Math.max(0,pendingReps-1);document.getElementById('validateCount').textContent=pendingReps;});
 document.getElementById('confirmSet').addEventListener('click',()=>{confirmNextSet();}); skipRestBtn.addEventListener('click',()=>{stopRest();phaseEl.textContent=t('training_ready');}); resumeAfterRestBtn.addEventListener('click',()=>{
@@ -5141,7 +5314,7 @@ document.getElementById('confirmSet').addEventListener('click',()=>{confirmNextS
   if(autoCalibrate()){sessionActive=true;toggleSessionBtn.textContent=t('phase_paused');phaseEl.textContent=t('phase_in_progress');}else{phaseEl.textContent=t('training_ready');movementLabel.textContent=t('phase_reposition');}
 });
 finishWorkoutBtn.addEventListener('click',()=>{
-  if(totalCount===0 && setCount===0){
+  if(totalCount===0 && setCount===0 && !manualMode){
     sessionActive=false;
     toggleSessionBtn.textContent=t('phase_start_short');
     phaseEl.textContent=t('training_ready');
