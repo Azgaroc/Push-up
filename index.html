@@ -1,4 +1,4 @@
-<!-- v228 -->
+<!-- v229 -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -243,7 +243,7 @@ else if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) document.body.classList.a
 <div id="toast" style="position:fixed;left:1rem;right:1rem;bottom:calc(4.9rem + env(safe-area-inset-bottom));z-index:250;background:var(--text);color:var(--inv);padding:.9rem 1.1rem;border-radius:1rem;font-size:.9rem;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s ease;"></div>
 <div class="app" id="appRoot" style="display:none;">
   <header class="topbar" style="flex-direction:column;align-items:stretch;">
-    <div class="brand"><div class="logo"><img src="logo.jpg" alt="Push-Up logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"></div><div><h1>Push-Up</h1><p style="margin:0;font-size:.6rem;color:var(--muted);">v228</p></div></div>
+    <div class="brand"><div class="logo"><img src="logo.jpg" alt="Push-Up logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"></div><div><h1>Push-Up</h1><p style="margin:0;font-size:.6rem;color:var(--muted);">v229</p></div></div>
     <div class="home-quick-grid app-nav-grid" id="globalNavGrid">
       <button class="btn home-nav-btn" data-tab="home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg><span data-i18n="nav_home">Accueil</span></button>
       <button class="btn home-nav-btn" data-tab="plan"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="nav_plan">Plan</span></button>
@@ -743,7 +743,7 @@ else if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) document.body.classList.a
         <div class="pref-row">
           <div class="pref-icon"><span id="toggleNotifIcon" style="width:18px;height:18px;display:inline-flex;"></span></div>
           <div class="pref-text">
-            <div class="pref-sub" data-i18n="profile_notif_desc">Rappel les jours d'entraînement prévus par ton plan</div>
+            <div id="notifDesc" class="pref-sub" data-i18n="profile_notif_desc">Rappel les jours d'entraînement prévus par ton plan</div>
           </div>
           <div id="toggleNotifBtn" class="switch" role="switch" aria-label="Activer/désactiver les notifications" data-i18n-aria="profile_notif_title"><div class="switch-knob"></div></div>
         </div>
@@ -756,6 +756,20 @@ else if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) document.body.classList.a
         <div id="notifStatusRow" class="pref-row hidden">
           <div class="pref-text"><div id="notifStatus" class="pref-sub" role="status"></div></div>
           <button type="button" id="notifRetryBtn" class="btn hidden" data-i18n="notif_retry">Réessayer</button>
+        </div>
+        <!-- Panneau d'essai Cloudflare : masqué, s'ouvre en touchant 7 fois la description ci-dessus -->
+        <div id="cfPanel" class="hidden" style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);display:grid;gap:.55rem;">
+          <div class="pref-title" data-i18n="cf_title">Essai Cloudflare</div>
+          <div class="pref-sub" data-i18n="cf_desc">Zone de test. Vos rappels habituels ne changent pas.</div>
+          <label class="pref-sub" for="cfCodeInput" data-i18n="cf_code">Code d'appairage</label>
+          <input type="password" id="cfCodeInput" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;min-height:48px;background:var(--surface2);border:1px solid var(--border);border-radius:.6rem;padding:0 .6rem;color:var(--text);">
+          <div class="grid">
+            <button type="button" id="cfCheckBtn" class="btn" data-i18n="cf_check">Vérifier</button>
+            <button type="button" id="cfRegisterBtn" class="btn" data-i18n="cf_register">Inscrire</button>
+            <button type="button" id="cfUnregisterBtn" class="btn" data-i18n="cf_unregister">Désinscrire</button>
+            <button type="button" id="cfTestBtn" class="btn btn-primary" data-i18n="cf_test" disabled>Envoyer un essai</button>
+          </div>
+          <div id="cfOutput" class="pref-sub" role="status" style="white-space:pre-line;"></div>
         </div>
       </div>
     </section>
@@ -1077,7 +1091,8 @@ fr: {
  toast_max_reps_test:"Faites votre maximum de pompes en une série. le résultat mettra automatiquement à jour votre plan.",
  toast_level_updated:"Niveau mis à jour : {prev} → {max} pompes max. génération du nouveau plan...",
  plan_manual_note:"Mode manuel : saisissez vos pompes, puis validez la série.", plan_manual_validate:"Valider la série", toast_plan_manual:"Caméra indisponible : séance en mode manuel.", toast_plan_manual_empty:"Ajoutez au moins une pompe avant de valider.",
- notif_status_ok:"Rappel enregistré sur le serveur. La réception n'est pas encore garantie.", notif_status_pending:"Enregistrement du rappel…", notif_status_failed:"Rappel non activé : le serveur n'a pas confirmé l'enregistrement.", notif_status_stale:"Non confirmé : le serveur peut avoir l'ancien réglage, ou aucun.", notif_retry:"Réessayer", toast_notif_sync_failed:"Le serveur n'a pas confirmé le rappel. Réessayez dans une minute.", toast_notif_off_unconfirmed:"Notifications désactivées sur cet appareil ; le serveur n'a pas confirmé.",
+ cf_title:"Essai Cloudflare", cf_desc:"Zone de test. Vos rappels habituels ne changent pas.", cf_code:"Code d'appairage", cf_code_saved:"Code enregistré (masqué)", cf_check:"Vérifier", cf_register:"Inscrire", cf_unregister:"Désinscrire", cf_test:"Envoyer un essai", cf_confirm_test:"Envoyer une vraie notification d'essai à cet appareil ?", cf_busy:"Vérification…", cf_channel:"Canal", cf_permission:"Autorisation", cf_perm_ok:"accordée", cf_perm_no:"non accordée", cf_target_ok:"Abonnement présent sur l'appareil", cf_target_no:"Aucun abonnement sur l'appareil : activez d'abord les rappels.", cf_server_down:"Serveur injoignable.", cf_server_live:"Serveur joignable. Essais réels autorisés.", cf_server_shadow:"Serveur joignable. Essais réels non autorisés.", cf_need_code:"Saisissez le code d'appairage.", cf_need_plan:"Créez d'abord un plan avec au moins un jour d'entraînement.", cf_registered:"Inscrit sur ce serveur.", cf_not_registered:"Non inscrit sur ce serveur.", cf_disabled_row:"Inscription désactivée par le serveur : réinscrivez-vous.", cf_next:"Prochain rappel prévu", cf_shadow_row:"Inscription en mode silencieux : aucun rappel envoyé.", cf_removed:"Désinscrit.", cf_test_ok:"Essai accepté par le service de notification. Vérifiez la réception.", cf_test_failed:"Essai refusé", cf_err_code:"Code d'appairage refusé.", cf_err_config:"Serveur pas encore configuré.", cf_err_budget:"Limite gratuite atteinte. Réessayez demain.", cf_err_capacity:"Nombre maximum d'appareils atteint.", cf_err_rate:"Trop d'essais. Patientez.", cf_err_other:"Échec", cf_err_network:"Réseau indisponible. Réessayez.",
+ notif_status_ok:"Rappel enregistré sur le serveur. La réception n'est pas encore garantie.",notif_status_pending:"Enregistrement du rappel…", notif_status_failed:"Rappel non activé : le serveur n'a pas confirmé l'enregistrement.", notif_status_stale:"Non confirmé : le serveur peut avoir l'ancien réglage, ou aucun.", notif_retry:"Réessayer", toast_notif_sync_failed:"Le serveur n'a pas confirmé le rappel. Réessayez dans une minute.", toast_notif_off_unconfirmed:"Notifications désactivées sur cet appareil ; le serveur n'a pas confirmé.",
  plan_set_info_default:"Série 1 / 1", training_series_done_label:"Série", plan_pushups_done_in_set:"Pompes faites dans ce set",
  toast_plan_session_started:"Séance plan lancée : {target} pompes pour le set 1.",
  home_week_label:"Semaine {n} sur {total} (cycle {cycle})",
@@ -1212,7 +1227,8 @@ en: {
  toast_max_reps_test:"Do as many push-ups as you can in one set. the result will automatically update your plan.",
  toast_level_updated:"Level updated: {prev} → {max} max push-ups. generating your new plan...",
  plan_manual_note:"Manual mode: enter your push-ups, then validate the set.", plan_manual_validate:"Validate set", toast_plan_manual:"Camera unavailable: manual session.", toast_plan_manual_empty:"Add at least one push-up before validating.",
- notif_status_ok:"Reminder saved on the server. Delivery is not guaranteed yet.", notif_status_pending:"Saving reminder…", notif_status_failed:"Reminder not enabled: the server did not confirm it.", notif_status_stale:"Not confirmed: the server may have the old setting, or none.", notif_retry:"Retry", toast_notif_sync_failed:"The server did not confirm the reminder. Try again in a minute.", toast_notif_off_unconfirmed:"Notifications turned off on this device; the server did not confirm.",
+ cf_title:"Cloudflare test", cf_desc:"Test area. Your usual reminders do not change.", cf_code:"Pairing code", cf_code_saved:"Code saved (hidden)", cf_check:"Check", cf_register:"Register", cf_unregister:"Unregister", cf_test:"Send a test", cf_confirm_test:"Send a real test notification to this device?", cf_busy:"Checking…", cf_channel:"Channel", cf_permission:"Permission", cf_perm_ok:"granted", cf_perm_no:"not granted", cf_target_ok:"Subscription present on this device", cf_target_no:"No subscription on this device: turn reminders on first.", cf_server_down:"Server unreachable.", cf_server_live:"Server reachable. Real tests allowed.", cf_server_shadow:"Server reachable. Real tests not allowed.", cf_need_code:"Enter the pairing code.", cf_need_plan:"First create a plan with at least one training day.", cf_registered:"Registered on this server.", cf_not_registered:"Not registered on this server.", cf_disabled_row:"Registration disabled by the server: register again.", cf_next:"Next reminder", cf_shadow_row:"Silent registration: no reminder is sent.", cf_removed:"Unregistered.", cf_test_ok:"Test accepted by the notification service. Check that it arrives.", cf_test_failed:"Test refused", cf_err_code:"Pairing code refused.", cf_err_config:"Server not configured yet.", cf_err_budget:"Free limit reached. Try again tomorrow.", cf_err_capacity:"Maximum number of devices reached.", cf_err_rate:"Too many tests. Please wait.", cf_err_other:"Failed", cf_err_network:"Network unavailable. Try again.",
+ notif_status_ok:"Reminder saved on the server. Delivery is not guaranteed yet.",notif_status_pending:"Saving reminder…", notif_status_failed:"Reminder not enabled: the server did not confirm it.", notif_status_stale:"Not confirmed: the server may have the old setting, or none.", notif_retry:"Retry", toast_notif_sync_failed:"The server did not confirm the reminder. Try again in a minute.", toast_notif_off_unconfirmed:"Notifications turned off on this device; the server did not confirm.",
  plan_set_info_default:"Set 1 / 1", training_series_done_label:"Set", plan_pushups_done_in_set:"Push-ups done in this set",
  toast_plan_session_started:"Plan session started: {target} push-ups for set 1.",
  home_week_label:"Week {n} of {total} (cycle {cycle})",
@@ -1347,7 +1363,8 @@ es: {
  toast_max_reps_test:"Haz el máximo de flexiones posible en una serie. el resultado actualizará tu plan automáticamente.",
  toast_level_updated:"Nivel actualizado: {prev} → {max} flexiones máx. generando tu nuevo plan...",
  plan_manual_note:"Modo manual: introduce tus flexiones y valida la serie.", plan_manual_validate:"Validar serie", toast_plan_manual:"Cámara no disponible: sesión manual.", toast_plan_manual_empty:"Añade al menos una flexión antes de validar.",
- notif_status_ok:"Recordatorio guardado en el servidor. La recepción aún no está garantizada.", notif_status_pending:"Guardando el recordatorio…", notif_status_failed:"Recordatorio no activado: el servidor no lo confirmó.", notif_status_stale:"Sin confirmar: el servidor puede tener el ajuste anterior, o ninguno.", notif_retry:"Reintentar", toast_notif_sync_failed:"El servidor no confirmó el recordatorio. Reinténtalo en un minuto.", toast_notif_off_unconfirmed:"Notificaciones desactivadas en este dispositivo; el servidor no lo confirmó.",
+ cf_title:"Prueba Cloudflare", cf_desc:"Zona de pruebas. Tus recordatorios habituales no cambian.", cf_code:"Código de emparejamiento", cf_code_saved:"Código guardado (oculto)", cf_check:"Comprobar", cf_register:"Inscribir", cf_unregister:"Dar de baja", cf_test:"Enviar una prueba", cf_confirm_test:"¿Enviar una notificación de prueba real a este dispositivo?", cf_busy:"Comprobando…", cf_channel:"Canal", cf_permission:"Permiso", cf_perm_ok:"concedido", cf_perm_no:"no concedido", cf_target_ok:"Suscripción presente en el dispositivo", cf_target_no:"Sin suscripción en el dispositivo: activa primero los recordatorios.", cf_server_down:"Servidor inaccesible.", cf_server_live:"Servidor accesible. Pruebas reales autorizadas.", cf_server_shadow:"Servidor accesible. Pruebas reales no autorizadas.", cf_need_code:"Introduce el código de emparejamiento.", cf_need_plan:"Crea primero un plan con al menos un día de entrenamiento.", cf_registered:"Inscrito en este servidor.", cf_not_registered:"No inscrito en este servidor.", cf_disabled_row:"Inscripción desactivada por el servidor: vuelve a inscribirte.", cf_next:"Próximo recordatorio", cf_shadow_row:"Inscripción silenciosa: no se envía ningún recordatorio.", cf_removed:"Dado de baja.", cf_test_ok:"Prueba aceptada por el servicio de notificaciones. Comprueba que llega.", cf_test_failed:"Prueba rechazada", cf_err_code:"Código de emparejamiento rechazado.", cf_err_config:"Servidor aún sin configurar.", cf_err_budget:"Límite gratuito alcanzado. Vuelve a intentarlo mañana.", cf_err_capacity:"Número máximo de dispositivos alcanzado.", cf_err_rate:"Demasiadas pruebas. Espera.", cf_err_other:"Error", cf_err_network:"Red no disponible. Reinténtalo.",
+ notif_status_ok:"Recordatorio guardado en el servidor. La recepción aún no está garantizada.",notif_status_pending:"Guardando el recordatorio…", notif_status_failed:"Recordatorio no activado: el servidor no lo confirmó.", notif_status_stale:"Sin confirmar: el servidor puede tener el ajuste anterior, o ninguno.", notif_retry:"Reintentar", toast_notif_sync_failed:"El servidor no confirmó el recordatorio. Reinténtalo en un minuto.", toast_notif_off_unconfirmed:"Notificaciones desactivadas en este dispositivo; el servidor no lo confirmó.",
  plan_set_info_default:"Serie 1 / 1", training_series_done_label:"Serie", plan_pushups_done_in_set:"Flexiones hechas en esta serie",
  toast_plan_session_started:"Sesión del plan iniciada: {target} flexiones para la serie 1.",
  home_week_label:"Semana {n} de {total} (ciclo {cycle})",
@@ -3205,6 +3222,57 @@ async function postNotif(url, body){
   }
 }
 
+// ----- Renouvellement des abonnements -----
+// BUGFIX : Render indexe les inscriptions par adresse (Web Push) ou par jeton (FCM). Quand l'une ou l'autre est renouvelée,
+// l'ancienne doit être retirée, sinon l'appareil peut recevoir deux rappels. Les retraits non confirmés sont retentés.
+const NOTIF_STALE_KEY = 'pref_push_stale_targets';
+const notifTargetKey = (channel) => channel==='fcm' ? 'pref_push_fcm_token' : 'pref_push_endpoint';
+function readStaleTargets(){
+  try{ const list=JSON.parse(localStorage.getItem(NOTIF_STALE_KEY)||'[]'); return Array.isArray(list) ? list : []; }catch(e){ return []; }
+}
+function saveStaleTargets(list){
+  if(list.length) localStorage.setItem(NOTIF_STALE_KEY, JSON.stringify(list.slice(-5)));
+  else localStorage.removeItem(NOTIF_STALE_KEY);
+}
+function queueStaleTarget(channel, target){
+  if(!target) return;
+  saveStaleTargets(readStaleTargets().filter(x=>x.target!==target).concat({channel, target}));
+}
+// Mémorise l'abonnement courant ; le précédent, s'il diffère, est mis en attente de retrait.
+function rememberTarget(channel, target){
+  const old = localStorage.getItem(notifTargetKey(channel));
+  if(old && old!==target) queueStaleTarget(channel, old);
+  localStorage.setItem(notifTargetKey(channel), target);
+  saveStaleTargets(readStaleTargets().filter(x=>x.target!==target));
+}
+async function flushStaleTargets(){
+  for(const item of readStaleTargets()){
+    const r = item.channel==='fcm'
+      ? await postNotif(NOTIF_FCM_UNSUBSCRIBE_URL,{token: item.target})
+      : await postNotif(NOTIF_UNSUBSCRIBE_URL,{endpoint: item.target});
+    if(r.ok) saveStaleTargets(readStaleTargets().filter(x=>x.target!==item.target));
+  }
+}
+
+// BUGFIX : un abonnement Web Push disparu ou expiré n'était jamais recréé ; « Réessayer » échouait indéfiniment.
+// Ne demande jamais l'autorisation : sans elle, renvoie null.
+async function ensureWebSubscription(){
+  if(!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return null;
+  if(Notification.permission!=='granted') return null;
+  let reg = await navigator.serviceWorker.getRegistration();
+  if(!reg) reg = await navigator.serviceWorker.register('sw.js');
+  await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if(sub && sub.expirationTime && sub.expirationTime <= Date.now()){ await sub.unsubscribe(); sub=null; }
+  if(!sub){
+    sub = await reg.pushManager.subscribe({
+      userVisibleOnly:true,
+      applicationServerKey: urlBase64ToUint8Array(PUSH_VAPID_PUBLIC_KEY)
+    });
+  }
+  return sub;
+}
+
 // Renvoie au serveur les préférences actuelles (heure, jours, langue), sur le
 // bon canal selon qu'on est dans le navigateur (Web Push) ou l'APK (FCM).
 // Renvoie {ok} : ok=true UNIQUEMENT si le serveur a confirmé.
@@ -3218,8 +3286,11 @@ async function syncPushPreferencesToServer(){
       const tok = localStorage.getItem('pref_push_fcm_token');
       if(tok) result = await postNotif(NOTIF_FCM_SUBSCRIBE_URL,{...notifPayload(), token: tok});
     } else {
-      const sub = await getExistingPushSubscription();
-      if(sub) result = await postNotif(NOTIF_SUBSCRIBE_URL,{...notifPayload(), subscription: sub});
+      const sub = await ensureWebSubscription();
+      if(sub){
+        rememberTarget('web', sub.endpoint);
+        result = await postNotif(NOTIF_SUBSCRIBE_URL,{...notifPayload(), subscription: sub});
+      }
     }
   }catch(e){ result={ok:false, reason:'error'}; }
   if(seq===notifSyncSeq){ // seule la demande la plus récente décide de l'affichage
@@ -3228,6 +3299,8 @@ async function syncPushPreferencesToServer(){
     else localStorage.removeItem('pref_push_confirmed');
     renderNotifStatus();
   }
+  if(result.ok) flushStaleTargets(); // l'ancien abonnement n'est retiré qu'une fois le nouveau confirmé
+  cfMirror();                        // copie vers Cloudflare, seulement si l'appareil s'y est inscrit depuis le panneau d'essai
   return result;
 }
 
@@ -3293,9 +3366,12 @@ async function disablePushNotificationsWeb(){
   let serverOk=true;
   try{
     const sub = await getExistingPushSubscription();
-    if(sub){
-      serverOk = (await postNotif(NOTIF_UNSUBSCRIBE_URL,{endpoint: sub.endpoint})).ok;
-      await sub.unsubscribe();
+    const endpoint = sub ? sub.endpoint : localStorage.getItem('pref_push_endpoint');
+    if(endpoint){
+      serverOk = (await postNotif(NOTIF_UNSUBSCRIBE_URL,{endpoint})).ok;
+      if(!serverOk) queueStaleTarget('web', endpoint);
+      if(sub) await sub.unsubscribe();
+      localStorage.removeItem('pref_push_endpoint');
     }
   }catch(e){ serverOk=false; }
   return serverOk;
@@ -3312,8 +3388,9 @@ async function enablePushNotificationsNative(){
       let settled=false;
       const timeoutId=setTimeout(()=>{ if(settled) return; settled=true; showToast(t('toast_notif_error')); resolve(false); }, 20000);
       PN.addListener('registration', async (token)=>{
-        if(settled) return; settled=true; clearTimeout(timeoutId);
-        localStorage.setItem('pref_push_fcm_token', token.value);
+        if(settled){ onFcmTokenRenewed(token.value); return; }
+        settled=true; clearTimeout(timeoutId);
+        rememberTarget('fcm', token.value);
         const result = await syncPushPreferencesToServer();
         if(!result.ok) showToast(t('toast_notif_sync_failed'),4000);
         resolve(result.ok);
@@ -3337,7 +3414,10 @@ async function disablePushNotificationsNative(){
   let serverOk=true;
   try{
     const tok = localStorage.getItem('pref_push_fcm_token');
-    if(tok) serverOk = (await postNotif(NOTIF_FCM_UNSUBSCRIBE_URL,{token: tok})).ok;
+    if(tok){
+      serverOk = (await postNotif(NOTIF_FCM_UNSUBSCRIBE_URL,{token: tok})).ok;
+      if(!serverOk) queueStaleTarget('fcm', tok);
+    }
     const PN = window.Capacitor.Plugins.PushNotifications;
     if(PN.removeAllListeners) await PN.removeAllListeners();
     if(PN.unregister) await PN.unregister();
@@ -3346,12 +3426,41 @@ async function disablePushNotificationsNative(){
   return serverOk;
 }
 
+function onFcmTokenRenewed(value){
+  if(!value || value===localStorage.getItem('pref_push_fcm_token')) return;
+  rememberTarget('fcm', value);
+  if(pushNotifEnabled && planProfile) syncPushPreferencesToServer();
+}
+
+// BUGFIX : au démarrage, l'application renvoyait le jeton mémorisé sans le redemander à Android : un jeton renouvelé par
+// Google n'était jamais transmis. On rappelle register() ; l'écouteur reste en place pour les renouvellements suivants.
+const FCM_REFRESH_TIMEOUT_MS = 15000;
+async function refreshFcmToken(){
+  try{
+    const PN = window.Capacitor.Plugins.PushNotifications;
+    if(PN.removeAllListeners) await PN.removeAllListeners();
+    return await new Promise((resolve)=>{
+      let settled=false;
+      const done=(ok)=>{ if(settled) return; settled=true; clearTimeout(timeoutId); resolve(ok); };
+      const timeoutId=setTimeout(()=>done(false), FCM_REFRESH_TIMEOUT_MS);
+      PN.addListener('registration', (token)=>{
+        if(settled){ onFcmTokenRenewed(token.value); return; }
+        if(token.value) rememberTarget('fcm', token.value);
+        done(true);
+      });
+      PN.addListener('registrationError', ()=>done(false));
+      PN.register();
+    });
+  }catch(e){ return false; } // hors ligne ou plugin indisponible : le jeton mémorisé sera renvoyé tel quel
+}
+
 // ---- Point d'entrée commun (choisit le bon canal selon la plateforme) ----
 async function enablePushNotifications(){
   if(!planProfile){ showToast(t('toast_notif_need_plan')); return false; }
   return IS_NATIVE_APP ? await enablePushNotificationsNative() : await enablePushNotificationsWeb();
 }
 async function disablePushNotifications(){
+  cfForget();
   return IS_NATIVE_APP ? await disablePushNotificationsNative() : await disablePushNotificationsWeb();
 }
 
@@ -3401,26 +3510,204 @@ if(pushNotifTimeInput){
     }
   });
 }
-// Repère si l'utilisateur a révoqué la permission depuis les réglages du système
-// sans passer par notre interrupteur, pour garder le toggle synchronisé.
-(async function checkNotifPermissionDrift(){
-  if(pushNotifEnabled && !IS_NATIVE_APP && 'Notification' in window && Notification.permission!=='granted'){
-    pushNotifEnabled=false;
-    localStorage.setItem('pref_push_notif','off');
-    updateNotifBtnUI();
-    return;
-  }
-  // Renvoie systématiquement nos préférences (jours/heure/abonnement) au serveur
-  // à chaque ouverture de l'app quand les notifications sont actives. Nécessaire
-  // car le stockage des abonnements côté serveur (fichier JSON) n'est pas garanti
-  // persistant entre deux redéploiements/redémarrages du service (cf. commentaire
-  // dans notifications-server-addon.js) : sans ce resync, un redémarrage serveur
-  // supprimait silencieusement l'abonnement et plus aucune notification n'arrivait,
-  // sans que rien ne le signale à l'utilisateur ni ne le corrige automatiquement.
-  if(pushNotifEnabled && planProfile){
+// ----- Contrôle de l'inscription : au démarrage, au retour au premier plan et au retour du réseau -----
+async function notifPermissionLost(){
+  try{
+    if(IS_NATIVE_APP){
+      const PN = window.Capacitor.Plugins.PushNotifications;
+      if(!PN || !PN.checkPermissions) return false;
+      return (await PN.checkPermissions()).receive!=='granted';
+    }
+    return 'Notification' in window && Notification.permission!=='granted';
+  }catch(e){ return false; }
+}
+// L'utilisateur a retiré l'autorisation depuis les réglages du système : l'interrupteur suit, et les serveurs sont prévenus.
+function turnOffAfterRevocation(){
+  const channel = IS_NATIVE_APP ? 'fcm' : 'web';
+  pushNotifEnabled=false;
+  notifSyncState='idle';
+  localStorage.setItem('pref_push_notif','off');
+  localStorage.removeItem('pref_push_confirmed');
+  queueStaleTarget(channel, localStorage.getItem(notifTargetKey(channel)));
+  localStorage.removeItem(notifTargetKey(channel));
+  updateNotifBtnUI();
+  flushStaleTargets();
+  cfForget();
+}
+let notifRefreshing = false;
+let notifLastRefresh = 0;
+async function refreshNotifRegistration(){
+  if(notifRefreshing || notifBusy) return;
+  notifRefreshing=true; notifLastRefresh=Date.now();
+  try{
+    if(pushNotifEnabled && await notifPermissionLost()){ turnOffAfterRevocation(); return; }
+    if(!pushNotifEnabled || !planProfile){ await flushStaleTargets(); return; }
+    // Renvoie nos préférences à chaque ouverture : le stockage des abonnements côté serveur (fichier JSON) n'est pas garanti
+    // persistant entre deux redémarrages du service.
+    if(IS_NATIVE_APP) await refreshFcmToken();
     const result = await syncPushPreferencesToServer();
     if(!result.ok) showToast(t('toast_notif_sync_failed'),4000);
+  } finally { notifRefreshing=false; }
+}
+const NOTIF_RECHECK_MS = 12*3600*1000;
+const NOTIF_RETRY_MS = 60*1000;
+document.addEventListener('visibilitychange', async ()=>{
+  if(document.visibilityState!=='visible') return;
+  const since = Date.now()-notifLastRefresh;
+  if(since>NOTIF_RECHECK_MS || (notifSyncState==='error' && since>NOTIF_RETRY_MS) || (pushNotifEnabled && await notifPermissionLost())) refreshNotifRegistration();
+});
+window.addEventListener('online', ()=>{ if(notifSyncState==='error') refreshNotifRegistration(); });
+refreshNotifRegistration();
+
+// ----- Essai Cloudflare (panneau masqué) -----
+// Render reste le serveur des rappels. Rien n'est envoyé à Cloudflare tant que « Inscrire » n'a pas été touché dans ce panneau.
+// Ni le code d'appairage, ni l'adresse d'abonnement, ni le jeton ne sont jamais affichés.
+// Le panneau ne connaît QUE le serveur d'essai isolé, qui ne peut rien envoyer. La production n'y figure pas.
+const CF_ORIGIN = 'https://pushup-notify-test.guillaumetrupia.workers.dev';
+const CF_TIMEOUT_MS = 15000;
+function cfInstallId(){
+  let id = localStorage.getItem('cf_install_id');
+  if(!id){
+    id = crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c=>{
+      const r = crypto.getRandomValues(new Uint8Array(1))[0] & 15;
+      return (c==='x' ? r : (r & 3) | 8).toString(16);
+    });
+    localStorage.setItem('cf_install_id', id);
   }
+  return id;
+}
+async function cfRequest(route, body){
+  const controller = new AbortController();
+  const timeoutId = setTimeout(()=>controller.abort(), CF_TIMEOUT_MS);
+  try{
+    const options = body
+      ? {method:'POST', headers:{'Content-Type':'application/json','X-Pairing-Code': localStorage.getItem('cf_pairing_code')||''}, body: JSON.stringify(body)}
+      : {method:'GET'};
+    const res = await fetch(CF_ORIGIN+'/api/notifications/'+route, {...options, cache:'no-store', signal: controller.signal});
+    let data=null; try{ data=await res.json(); }catch(e){}
+    return {status: res.status, ok: res.ok && !!data && data.ok===true, data};
+  }catch(e){
+    return {status:0, ok:false, data:null};
+  }finally{
+    clearTimeout(timeoutId);
+  }
+}
+function cfErrorText(r){
+  const code = r.data && r.data.error;
+  if(r.status===0) return t('cf_err_network');
+  if(r.status===401) return t('cf_err_code');
+  if(code==='not_configured') return t('cf_err_config');
+  if(code==='budget') return t('cf_err_budget');
+  if(code==='capacity') return t('cf_err_capacity');
+  if(code==='rate_limited') return t('cf_err_rate');
+  return t('cf_err_other')+' ('+r.status+(code ? ' '+code : '')+')';
+}
+// L'abonnement de cet appareil, sous la forme attendue par les routes d'inscription et de vérification.
+async function cfDeviceTarget(){
+  if(IS_NATIVE_APP){
+    const token = localStorage.getItem('pref_push_fcm_token');
+    return token ? {value: token, subscribe:{token}, proof:{token}} : null;
+  }
+  const sub = await getExistingPushSubscription();
+  return sub ? {value: sub.endpoint, subscribe:{subscription: sub}, proof:{endpoint: sub.endpoint}} : null;
+}
+async function cfRegister(){
+  if(!localStorage.getItem('cf_pairing_code')) return {ok:false, message: t('cf_need_code')};
+  const target = await cfDeviceTarget();
+  if(!target) return {ok:false, message: t('cf_target_no')};
+  const prefs = notifPayload();
+  if(!prefs.days || !prefs.days.length) return {ok:false, message: t('cf_need_plan')};
+  const r = await cfRequest(IS_NATIVE_APP ? 'subscribe-fcm' : 'subscribe', {install_id: cfInstallId(), ...target.subscribe, ...prefs});
+  if(r.ok && r.data.registered===true){
+    localStorage.setItem('cf_opt_in', '1');
+    localStorage.setItem('cf_target', target.value);
+    return {ok:true};
+  }
+  return {ok:false, message: cfErrorText(r)};
+}
+async function cfUnregister(){
+  const value = localStorage.getItem('cf_target');
+  if(value){
+    const r = await cfRequest(IS_NATIVE_APP ? 'unsubscribe-fcm' : 'unsubscribe', {install_id: cfInstallId(), ...(IS_NATIVE_APP ? {token: value} : {endpoint: value})});
+    if(!r.ok) return {ok:false, message: cfErrorText(r)};
+  }
+  localStorage.removeItem('cf_opt_in');
+  localStorage.removeItem('cf_target');
+  return {ok:true};
+}
+// Même installation (install_id) : un abonnement renouvelé remplace l'ancien côté Cloudflare, sans doublon.
+function cfMirror(){ if(localStorage.getItem('cf_opt_in')) cfRegister().catch(()=>{}); }
+function cfForget(){ if(localStorage.getItem('cf_opt_in')) cfUnregister().catch(()=>{}); }
+
+function cfShow(lines){ const out=document.getElementById('cfOutput'); if(out) out.textContent=lines.join('\n'); }
+function cfAllowTest(allowed){ const btn=document.getElementById('cfTestBtn'); if(btn) btn.disabled=!allowed; }
+// Le bouton d'essai n'est activé que si le serveur confirme explicitement send_enabled:true ET que cet appareil y est inscrit.
+async function cfCheck(){
+  cfAllowTest(false);
+  cfShow([t('cf_busy')]);
+  const lines = [t('cf_channel')+' : '+(IS_NATIVE_APP ? 'Android (FCM)' : 'Web Push')];
+  lines.push(t('cf_permission')+' : '+t(await notifPermissionLost() || (!IS_NATIVE_APP && !('Notification' in window)) ? 'cf_perm_no' : 'cf_perm_ok'));
+  let target=null; try{ target = await cfDeviceTarget(); }catch(e){}
+  lines.push(t(target ? 'cf_target_ok' : 'cf_target_no'));
+  const health = await cfRequest('health');
+  if(!health.ok){ lines.push(t('cf_server_down')); cfShow(lines); return; }
+  const live = health.data.send_enabled===true;
+  lines.push(t(live ? 'cf_server_live' : 'cf_server_shadow'));
+  let allowed=false;
+  if(!localStorage.getItem('cf_pairing_code')) lines.push(t('cf_need_code'));
+  else if(target){
+    const st = await cfRequest('status', {install_id: cfInstallId(), channel: IS_NATIVE_APP ? 'fcm' : 'web', ...target.proof});
+    if(!st.ok) lines.push(cfErrorText(st));
+    else if(!st.data.registered) lines.push(t('cf_not_registered'));
+    else{
+      lines.push(t('cf_registered'));
+      if(st.data.disabled) lines.push(t('cf_disabled_row'));
+      else if(st.data.mode!=='live') lines.push(t('cf_shadow_row'));
+      if(st.data.next_due_utc) lines.push(t('cf_next')+' : '+new Date(st.data.next_due_utc).toLocaleString(appLocale()));
+      allowed = live && !st.data.disabled;
+    }
+  }
+  cfShow(lines);
+  cfAllowTest(allowed);
+}
+async function cfSendTest(){
+  if(!await customConfirm(t('cf_confirm_test'))) return;
+  const health = await cfRequest('health');
+  if(!(health.ok && health.data.send_enabled===true)){ cfAllowTest(false); cfShow([t(health.ok ? 'cf_server_shadow' : 'cf_server_down')]); return; }
+  const target = await cfDeviceTarget();
+  if(!target){ cfShow([t('cf_target_no')]); return; }
+  const r = await cfRequest('test', {install_id: cfInstallId(), channel: IS_NATIVE_APP ? 'fcm' : 'web', ...target.proof});
+  if(r.ok && r.data.accepted===true) cfShow([t('cf_test_ok')]);
+  else cfShow([r.ok ? t('cf_test_failed')+' ('+r.data.class+')' : cfErrorText(r)]);
+}
+(function initCfPanel(){
+  const panel=document.getElementById('cfPanel');
+  const trigger=document.getElementById('notifDesc');
+  if(!panel || !trigger) return;
+  const code=document.getElementById('cfCodeInput');
+  const showSaved=()=>{ code.value=''; code.setAttribute('placeholder', localStorage.getItem('cf_pairing_code') ? t('cf_code_saved') : ''); };
+  let taps=0, lastTap=0;
+  trigger.addEventListener('click', ()=>{
+    const now=Date.now();
+    taps = now-lastTap<1500 ? taps+1 : 1;
+    lastTap=now;
+    if(taps>=7){ taps=0; panel.classList.toggle('hidden'); showSaved(); cfAllowTest(false); cfShow([]); }
+  });
+  code.addEventListener('change', ()=>{ const v=code.value.trim(); if(v) localStorage.setItem('cf_pairing_code', v); showSaved(); cfAllowTest(false); });
+  let busy=false;
+  const run=(id, action)=>{
+    const btn=document.getElementById(id);
+    btn.addEventListener('click', async ()=>{
+      if(busy) return;
+      busy=true;
+      try{ await action(); }catch(e){ cfShow([t('cf_err_other')]); }
+      finally{ busy=false; }
+    });
+  };
+  run('cfCheckBtn', cfCheck);
+  run('cfRegisterBtn', async ()=>{ cfShow([t('cf_busy')]); const r=await cfRegister(); if(r.ok) await cfCheck(); else cfShow([r.message]); });
+  run('cfUnregisterBtn', async ()=>{ cfShow([t('cf_busy')]); const r=await cfUnregister(); cfAllowTest(false); cfShow([r.ok ? t('cf_removed') : r.message]); });
+  run('cfTestBtn', cfSendTest);
 })();
 
 function updateAppNavActiveState(tabName){
