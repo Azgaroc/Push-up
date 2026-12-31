@@ -3140,6 +3140,7 @@ if(goToPlanFromProfileBtn) goToPlanFromProfileBtn.addEventListener('click',()=>{
 });
 document.getElementById('resetPlanBtn').addEventListener('click',async()=>{
   if(!await customConfirm(t('confirm_reset_plan'))) return;
+  keepPastRestDays();
   planProfile=null;
   savePlan(null);
   renderPlanTab();
@@ -4541,7 +4542,24 @@ document.getElementById('closeCalendarDetail').addEventListener('click',()=>{
 
 // Jour de repos prévu par le plan : jour non coché depuis la création du plan, ou repos imposé de la semaine.
 // Sans plan, aucun jour n'est considéré comme un repos.
+const PAST_REST_KEY='pompes-rest-dates';
+function loadPastRestDates(){
+  try{ const list=JSON.parse(localStorage.getItem(PAST_REST_KEY)||'[]'); return Array.isArray(list) ? list : []; }catch(e){ return []; }
+}
+function savePastRestDates(list){
+  const valid=[...new Set(list.filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(-400);
+  if(storageOk) localStorage.setItem(PAST_REST_KEY, JSON.stringify(valid));
+}
+// Avant de supprimer le plan : les jours de repos déjà passés restent acquis pour la série.
+function keepPastRestDays(){
+  if(!planProfile || !planProfile.startDate) return;
+  const today=toLocalDateStr(new Date()), start=toLocalDateStr(new Date(planProfile.startDate));
+  const oldest=isoPlusDays(today,-400), rest=[];
+  for(let iso=start>oldest?start:oldest; iso<today; iso=isoPlusDays(iso,1)){ if(isRestDay(iso)) rest.push(iso); }
+  savePastRestDates(loadPastRestDates().concat(rest));
+}
 function isRestDay(iso){
+  if(loadPastRestDates().includes(iso)) return true;
   if(!planProfile || !planProfile.startDate || iso<toLocalDateStr(new Date(planProfile.startDate))) return false;
   if((planProfile.restDates||[]).includes(iso)) return true;
   const then=(planProfile.dayHistory||[]).find(h=>iso<h.until);
@@ -4897,7 +4915,7 @@ function buildBackup(){
   Object.keys(BACKUP_SETTINGS).forEach(k=>{ const v=localStorage.getItem(k); if(v!==null) settings[k]=v; });
   let dismissed=[];
   try{ dismissed=JSON.parse(localStorage.getItem('pompes-dismissed-skip-dates')||'[]'); }catch(e){}
-  return {version:2, exportedAt:new Date().toISOString(), workouts, plan:planProfile||null, settings, dismissedSkipDates:dismissed,
+  return {version:2, exportedAt:new Date().toISOString(), workouts, plan:planProfile||null, settings, dismissedSkipDates:dismissed, pastRestDates:loadPastRestDates(),
     restSeconds:document.getElementById('restSeconds').value};
 }
 function exportBackup(){
@@ -4917,6 +4935,7 @@ function restoreBackupProfile(data){
     const v=typeof settings[k]==='string' ? BACKUP_SETTINGS[k](settings[k]) : '';
     if(v) localStorage.setItem(k,v);
   });
+  if(Array.isArray(data.pastRestDates)) savePastRestDates(data.pastRestDates);
   if(Array.isArray(data.dismissedSkipDates)) localStorage.setItem('pompes-dismissed-skip-dates',
     JSON.stringify(data.dismissedSkipDates.filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).slice(-60)));
 }
