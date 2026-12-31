@@ -3,6 +3,6 @@
   "appName": "Push-Up",
   "server": {
     "url": "https://azgaroc.github.io/Push-up/",
-    "cleartext": true
+    "cleartext": false
   }
 }
