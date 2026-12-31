@@ -621,6 +621,8 @@ else if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) document.body.classList.a
         </div>
         <div id="planCurrentSetInfo" style="color:var(--muted);font-size:.85rem;margin-top:-.2rem;">Série 1 / 1</div>
         <div id="planSetProgressInfo" style="color:var(--muted);font-size:.8rem;margin-top:.2rem;">0 / 0 pompes faites dans ce set</div>
+        <div id="planLiveStatus" style="margin-top:.5rem;"><strong id="planPhaseText"></strong> <span id="planMovementText" style="color:var(--muted);font-size:.8rem;"></span></div>
+        <button type="button" id="planRepUndo" class="btn" style="width:100%;margin-top:.5rem;" data-i18n="plan_rep_undo">− Retirer une pompe</button>
         <div id="planManualControls" class="hidden" style="margin-top:.6rem;flex-shrink:0;">
           <div style="color:var(--muted);font-size:.8rem;" data-i18n="plan_manual_note">Mode manuel : saisissez vos pompes, puis validez la série.</div>
           <div style="display:flex;justify-content:center;gap:1.5rem;margin:.5rem 0;">
@@ -1091,7 +1093,7 @@ fr: {
  toast_session_updated:"Séance mise à jour.", toast_session_deleted:"Séance supprimée.",
  toast_max_reps_test:"Faites votre maximum de pompes en une série. le résultat mettra automatiquement à jour votre plan.",
  toast_level_updated:"Niveau mis à jour : {prev} → {max} pompes max. génération du nouveau plan...",
- plan_manual_note:"Mode manuel : saisissez vos pompes, puis validez la série.", plan_manual_validate:"Valider la série", toast_plan_manual:"Caméra indisponible : séance en mode manuel.", toast_plan_manual_empty:"Ajoutez au moins une pompe avant de valider.",
+ plan_manual_note:"Mode manuel : saisissez vos pompes, puis validez la série.", plan_manual_validate:"Valider la série", plan_rep_undo:"− Retirer une pompe", toast_plan_rep_removed:"Série {n} corrigée : {count} pompes.", toast_plan_manual:"Caméra indisponible : séance en mode manuel.", toast_plan_manual_empty:"Ajoutez au moins une pompe avant de valider.",
  cf_title:"Essai Cloudflare", cf_desc:"Zone de test. Vos rappels habituels ne changent pas.", cf_code:"Code d'appairage", cf_code_saved:"Code enregistré (masqué)", cf_check:"Vérifier", cf_register:"Inscrire", cf_unregister:"Désinscrire", cf_test:"Envoyer un essai", cf_confirm_test:"Envoyer une vraie notification d'essai à cet appareil ?", cf_busy:"Vérification…", cf_channel:"Canal", cf_permission:"Autorisation", cf_perm_ok:"accordée", cf_perm_no:"non accordée", cf_target_ok:"Abonnement présent sur l'appareil", cf_target_no:"Aucun abonnement sur l'appareil : activez d'abord les rappels.", cf_server_down:"Serveur injoignable.", cf_server_live:"Serveur joignable. Essais réels autorisés.", cf_server_shadow:"Serveur joignable. Essais réels non autorisés.", cf_need_code:"Saisissez le code d'appairage.", cf_need_plan:"Créez d'abord un plan avec au moins un jour d'entraînement.", cf_registered:"Inscrit sur ce serveur.", cf_not_registered:"Non inscrit sur ce serveur.", cf_disabled_row:"Inscription désactivée par le serveur : réinscrivez-vous.", cf_next:"Prochain rappel prévu", cf_shadow_row:"Inscription en mode silencieux : aucun rappel envoyé.", cf_removed:"Désinscrit.", cf_test_ok:"Essai accepté par le service de notification. Vérifiez la réception.", cf_test_failed:"Essai refusé", cf_err_code:"Code d'appairage refusé.", cf_err_config:"Serveur pas encore configuré.", cf_err_budget:"Limite gratuite atteinte. Réessayez demain.", cf_err_capacity:"Nombre maximum d'appareils atteint.", cf_err_rate:"Trop d'essais. Patientez.", cf_err_other:"Échec", cf_err_network:"Réseau indisponible. Réessayez.",
  notif_status_ok:"Rappel enregistré sur le serveur. La réception n'est pas encore garantie.",notif_status_pending:"Enregistrement du rappel…", notif_status_failed:"Rappel non activé : le serveur n'a pas confirmé l'enregistrement.", notif_status_stale:"Non confirmé : le serveur peut avoir l'ancien réglage, ou aucun.", notif_retry:"Réessayer", toast_notif_sync_failed:"Le serveur n'a pas confirmé le rappel. Réessayez dans une minute.", toast_notif_off_unconfirmed:"Notifications désactivées sur cet appareil ; le serveur n'a pas confirmé.",
  plan_set_info_default:"Série 1 / 1", training_series_done_label:"Série", plan_pushups_done_in_set:"Pompes faites dans ce set",
@@ -1228,7 +1230,7 @@ en: {
  toast_session_updated:"Session updated.", toast_session_deleted:"Session deleted.",
  toast_max_reps_test:"Do as many push-ups as you can in one set. the result will automatically update your plan.",
  toast_level_updated:"Level updated: {prev} → {max} max push-ups. generating your new plan...",
- plan_manual_note:"Manual mode: enter your push-ups, then validate the set.", plan_manual_validate:"Validate set", toast_plan_manual:"Camera unavailable: manual session.", toast_plan_manual_empty:"Add at least one push-up before validating.",
+ plan_manual_note:"Manual mode: enter your push-ups, then validate the set.", plan_manual_validate:"Validate set", plan_rep_undo:"− Remove one push-up", toast_plan_rep_removed:"Set {n} corrected: {count} push-ups.", toast_plan_manual:"Camera unavailable: manual session.", toast_plan_manual_empty:"Add at least one push-up before validating.",
  cf_title:"Cloudflare test", cf_desc:"Test area. Your usual reminders do not change.", cf_code:"Pairing code", cf_code_saved:"Code saved (hidden)", cf_check:"Check", cf_register:"Register", cf_unregister:"Unregister", cf_test:"Send a test", cf_confirm_test:"Send a real test notification to this device?", cf_busy:"Checking…", cf_channel:"Channel", cf_permission:"Permission", cf_perm_ok:"granted", cf_perm_no:"not granted", cf_target_ok:"Subscription present on this device", cf_target_no:"No subscription on this device: turn reminders on first.", cf_server_down:"Server unreachable.", cf_server_live:"Server reachable. Real tests allowed.", cf_server_shadow:"Server reachable. Real tests not allowed.", cf_need_code:"Enter the pairing code.", cf_need_plan:"First create a plan with at least one training day.", cf_registered:"Registered on this server.", cf_not_registered:"Not registered on this server.", cf_disabled_row:"Registration disabled by the server: register again.", cf_next:"Next reminder", cf_shadow_row:"Silent registration: no reminder is sent.", cf_removed:"Unregistered.", cf_test_ok:"Test accepted by the notification service. Check that it arrives.", cf_test_failed:"Test refused", cf_err_code:"Pairing code refused.", cf_err_config:"Server not configured yet.", cf_err_budget:"Free limit reached. Try again tomorrow.", cf_err_capacity:"Maximum number of devices reached.", cf_err_rate:"Too many tests. Please wait.", cf_err_other:"Failed", cf_err_network:"Network unavailable. Try again.",
  notif_status_ok:"Reminder saved on the server. Delivery is not guaranteed yet.",notif_status_pending:"Saving reminder…", notif_status_failed:"Reminder not enabled: the server did not confirm it.", notif_status_stale:"Not confirmed: the server may have the old setting, or none.", notif_retry:"Retry", toast_notif_sync_failed:"The server did not confirm the reminder. Try again in a minute.", toast_notif_off_unconfirmed:"Notifications turned off on this device; the server did not confirm.",
  plan_set_info_default:"Set 1 / 1", training_series_done_label:"Set", plan_pushups_done_in_set:"Push-ups done in this set",
@@ -1365,7 +1367,7 @@ es: {
  toast_session_updated:"Sesión actualizada.", toast_session_deleted:"Sesión eliminada.",
  toast_max_reps_test:"Haz el máximo de flexiones posible en una serie. el resultado actualizará tu plan automáticamente.",
  toast_level_updated:"Nivel actualizado: {prev} → {max} flexiones máx. generando tu nuevo plan...",
- plan_manual_note:"Modo manual: introduce tus flexiones y valida la serie.", plan_manual_validate:"Validar serie", toast_plan_manual:"Cámara no disponible: sesión manual.", toast_plan_manual_empty:"Añade al menos una flexión antes de validar.",
+ plan_manual_note:"Modo manual: introduce tus flexiones y valida la serie.", plan_manual_validate:"Validar serie", plan_rep_undo:"− Quitar una flexión", toast_plan_rep_removed:"Serie {n} corregida: {count} flexiones.", toast_plan_manual:"Cámara no disponible: sesión manual.", toast_plan_manual_empty:"Añade al menos una flexión antes de validar.",
  cf_title:"Prueba Cloudflare", cf_desc:"Zona de pruebas. Tus recordatorios habituales no cambian.", cf_code:"Código de emparejamiento", cf_code_saved:"Código guardado (oculto)", cf_check:"Comprobar", cf_register:"Inscribir", cf_unregister:"Dar de baja", cf_test:"Enviar una prueba", cf_confirm_test:"¿Enviar una notificación de prueba real a este dispositivo?", cf_busy:"Comprobando…", cf_channel:"Canal", cf_permission:"Permiso", cf_perm_ok:"concedido", cf_perm_no:"no concedido", cf_target_ok:"Suscripción presente en el dispositivo", cf_target_no:"Sin suscripción en el dispositivo: activa primero los recordatorios.", cf_server_down:"Servidor inaccesible.", cf_server_live:"Servidor accesible. Pruebas reales autorizadas.", cf_server_shadow:"Servidor accesible. Pruebas reales no autorizadas.", cf_need_code:"Introduce el código de emparejamiento.", cf_need_plan:"Crea primero un plan con al menos un día de entrenamiento.", cf_registered:"Inscrito en este servidor.", cf_not_registered:"No inscrito en este servidor.", cf_disabled_row:"Inscripción desactivada por el servidor: vuelve a inscribirte.", cf_next:"Próximo recordatorio", cf_shadow_row:"Inscripción silenciosa: no se envía ningún recordatorio.", cf_removed:"Dado de baja.", cf_test_ok:"Prueba aceptada por el servicio de notificaciones. Comprueba que llega.", cf_test_failed:"Prueba rechazada", cf_err_code:"Código de emparejamiento rechazado.", cf_err_config:"Servidor aún sin configurar.", cf_err_budget:"Límite gratuito alcanzado. Vuelve a intentarlo mañana.", cf_err_capacity:"Número máximo de dispositivos alcanzado.", cf_err_rate:"Demasiadas pruebas. Espera.", cf_err_other:"Error", cf_err_network:"Red no disponible. Reinténtalo.",
  notif_status_ok:"Recordatorio guardado en el servidor. La recepción aún no está garantizada.",notif_status_pending:"Guardando el recordatorio…", notif_status_failed:"Recordatorio no activado: el servidor no lo confirmó.", notif_status_stale:"Sin confirmar: el servidor puede tener el ajuste anterior, o ninguno.", notif_retry:"Reintentar", toast_notif_sync_failed:"El servidor no confirmó el recordatorio. Reinténtalo en un minuto.", toast_notif_off_unconfirmed:"Notificaciones desactivadas en este dispositivo; el servidor no lo confirmó.",
  plan_set_info_default:"Serie 1 / 1", training_series_done_label:"Serie", plan_pushups_done_in_set:"Flexiones hechas en esta serie",
@@ -2741,13 +2743,20 @@ function updatePlanSessionUI(){
 }
 
 
+let planStarting=false;
 async function startPlanSession(dateIso){
+  if(planStarting) return;
   if(!planProfile || !planProfile.maxReps) return;
+  planStarting=true;
+  try{ await openPlanSession(dateIso); } finally{ planStarting=false; }
+}
+async function openPlanSession(dateIso){
   // La caméra doit être activée dans le geste de clic lui-même, sinon les navigateurs
   // mobiles bloquent silencieusement getUserMedia après le délai du compte à rebours.
   if(!cameraReady){
-    showToast(t('toast_camera_activating'),2000);
+    showToast(t('toast_camera_activating'),20000);
     await startCamera();
+    if(cameraReady) showToast(t('camera_active'),1200);
   }
   // BUGFIX : sans caméra (refus ou indisponibilité), la séance programmée ne démarrait pas du tout. startCamera() bascule
   // alors en mode manuel : la séance démarre avec la saisie + / −.
@@ -2898,6 +2907,32 @@ function advancePlanSetAfterRest(){
   document.getElementById('planCurrentSetInfo').textContent = `${t('training_series_done_label')} ${planSessionIndex+1} / ${sets.length}`;
   updatePlanSessionUI();
 }
+// Correction d'une pompe comptée à tort. Pendant le repos, elle s'applique à la série qui vient de finir.
+function undoPlanRep(){
+  if(!planSessionActive || planSessionManual) return;
+  if(planRestActive){
+    const i=planSessionCompleted.length-1;
+    if(i<0 || planSessionCompleted[i]<1) return;
+    planSessionCompleted[i]--;
+    planTotalCount--;
+    showToast(t('toast_plan_rep_removed').replace('{n}',i+1).replace('{count}',planSessionCompleted[i]),2500);
+  } else {
+    if(planSessionRemaining>=planSessionRepTarget) return;
+    planSessionRemaining++;
+    planTotalCount--;
+  }
+  document.getElementById('planTotalCount').textContent=planTotalCount;
+  updatePlanSessionUI();
+}
+document.getElementById('planRepUndo').addEventListener('click',undoPlanRep);
+// L'état de détection (Haut / Bas, pose détectée) est écrit sur l'écran « Libre » : on le recopie sur le plan.
+[['phase','planPhaseText'],['movementLabel','planMovementText']].forEach(([from,to])=>{
+  const src=document.getElementById(from), dst=document.getElementById(to);
+  if(!src || !dst) return;
+  const copy=()=>{ dst.textContent=src.textContent; };
+  new MutationObserver(copy).observe(src,{childList:true,characterData:true,subtree:true});
+  copy();
+});
 document.getElementById('planCurrentRepValue').addEventListener('click',()=>{
   if(!planSessionActive || planRestActive) return;
   if(planSessionManual){ adjustManualPlanRep(1); return; }
@@ -5014,12 +5049,39 @@ function loadCameraLibs(){
   ]);
   return cameraLibsPromise;
 }
+// Préparation du détecteur (bibliothèques + modèle) sans toucher à la caméra : lancée à l'avance
+// pour que « Commencer la séance » n'ait plus à tout télécharger au moment du clic.
+let detectorPromise=null;
+function prepareDetector(){
+  if(detectorPromise) return detectorPromise;
+  detectorPromise=(async()=>{
+    await loadCameraLibs();
+    try{
+      await tf.setBackend('webgl');
+      await tf.ready();
+    }catch(webglErr){
+      console.error('WebGL backend failed, falling back to CPU backend', webglErr && webglErr.message ? webglErr.message : String(webglErr));
+      await tf.setBackend('cpu');
+      await tf.ready();
+    }
+    if(!detector) detector=await poseDetection.createDetector(poseDetection.SupportedModels.MoveNet,{modelType:poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING});
+  })();
+  detectorPromise.catch(()=>{ detectorPromise=null; });
+  return detectorPromise;
+}
+let cameraStartPromise=null;
+function startCamera(){
+  // BUGFIX : un second appui pendant le chargement voyait un flux déjà ouvert mais pas encore prêt
+  // et affichait à tort « caméra refusée ». Les appels simultanés partagent désormais le même démarrage.
+  if(!cameraStartPromise) cameraStartPromise=openCamera().finally(()=>{ cameraStartPromise=null; });
+  return cameraStartPromise;
+}
 function cameraPermissionDeniedMessage(){
   if(document.body.classList.contains('is-ios')) return t('toast_camera_denied_ios');
   if(document.body.classList.contains('is-android')) return t('toast_camera_denied_android');
   return t('toast_camera_denied');
 }
-async function startCamera(){
+async function openCamera(){
   if(stream) return;
   try{
     cameraStatus.textContent=t('camera_loading_model');
@@ -5040,16 +5102,7 @@ async function startCamera(){
     // tant que celui-ci est actif).
     stream.getVideoTracks()[0].addEventListener('ended', handleCameraTrackEnded);
     video.setAttribute('playsinline',true); video.setAttribute('webkit-playsinline',true); video.srcObject=stream; await video.play();
-    await loadCameraLibs();
-    try{
-      await tf.setBackend('webgl');
-      await tf.ready();
-    }catch(webglErr){
-      console.error('WebGL backend failed, falling back to CPU backend', webglErr && webglErr.message ? webglErr.message : String(webglErr));
-      await tf.setBackend('cpu');
-      await tf.ready();
-    }
-    if(!detector) detector=await poseDetection.createDetector(poseDetection.SupportedModels.MoveNet,{modelType:poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING});
+    await prepareDetector();
     cameraReady=true; localStorage.setItem('cameraGranted','1'); cameraStatus.textContent=t('camera_active'); cameraDot.className='dot live'; movementLabel.textContent=t('camera_press_start'); const _eb=document.getElementById('enableCameraBtn'); if(_eb) _eb.classList.add('hidden');
     toggleSessionBtn.disabled=false; nextSetBtn.disabled=false; finishWorkoutBtn.disabled=false; phaseEl.textContent=t('training_ready');
     if(!rafId) rafId=requestAnimationFrame(detectLoop);
@@ -5230,10 +5283,11 @@ async function finishPlanTraining(completed){
     const durationMs=planSessionStartTime?(Date.now()-planSessionStartTime):0;
     // En mode manuel on enregistre les nombres réellement saisis (série en cours comprise si la séance est arrêtée),
     // et non les objectifs.
-    const doneSets=(planSessionManual
-      ? planSessionCompleted.concat(planManualReps>0?[planManualReps]:[])
-      : (planSessionSets[0]&&planSessionSets[0].sets ? planSessionSets[0].sets.slice(0,planSessionIndex+(completed?1:0)) : [])
-    ).map((reps,i)=>({set:i+1,reps}));
+    // BUGFIX : en mode caméra, les pompes d'une série commencée puis arrêtée comptaient dans le total
+    // mais manquaient dans le détail.
+    const startedReps=planSessionManual ? planManualReps
+      : (planSessionCompleted.length===planSessionIndex ? planSessionRepTarget-planSessionRemaining : 0);
+    const doneSets=planSessionCompleted.concat(startedReps>0?[startedReps]:[]).map((reps,i)=>({set:i+1,reps}));
     const workout={date:now.toLocaleDateString(appLocale())+' '+now.toLocaleTimeString(appLocale(),{hour:'2-digit',minute:'2-digit'}),isoDate,targetDate:targetDateForPlan,total:planTotalCount,target:planSessionSets[0]?planSessionSets[0].total:planTotalCount,duration:formatDuration(durationMs),sets:doneSets,source:'plan',completed:!!completed};
     // Séance arrêtée : on garde les séries prévues, pour afficher l'avancement réel et pouvoir la relancer.
     if(!completed && planSessionSets[0]) workout.planned=planSessionSets[0].sets.slice();
@@ -5341,6 +5395,10 @@ function syncPlanUI(){
   if(metricsBlock) metricsBlock.classList.toggle('hidden', !planSessionActive);
   const manualBlock=document.getElementById('planManualControls');
   if(manualBlock) manualBlock.classList.toggle('hidden', !(planSessionActive && planSessionManual));
+  ['planLiveStatus','planRepUndo'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.classList.toggle('hidden', !(planSessionActive && !planSessionManual));
+  });
   // Pendant une séance active, on masque tout ce qui n'est pas le compteur en cours :
   // titre de la séance du jour, détail des sets prévus, progression du plan, jours à venir.
   const hideDuringSession=['planTodayTitle','planTodaySummaryPanel','planProgressPanel','planFuturePanel'];
@@ -5409,6 +5467,8 @@ window.addEventListener('load',async()=>{
   // dynamiquement en JS : on le peuple ici, une fois tout le script chargé.
   renderPlanTab();
   initIOSInstallHint();
+  // Préparation en tâche de fond, après l'affichage, seulement pour qui a déjà un plan.
+  setTimeout(()=>{ if(planProfile) prepareDetector().catch(()=>{}); }, 1200);
   // BUGFIX perf : la caméra (et donc TensorFlow.js) démarrait automatiquement
   // ici, à chaque chargement de page, sans geste utilisateur — retardant
   // l'affichage de l'app (splash bloqué jusqu'à 15s) et chargeant TF.js même
