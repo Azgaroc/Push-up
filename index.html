@@ -1107,7 +1107,7 @@ fr: {
  plan_session_done_label:"Séance effectuée", plan_rest_time:"Temps de repos", plan_recent_history:"Historique récent",
  plan_view_full_history:"Voir l'historique complet",
  plan_refresh_title_initial:"Ton plan n'est pas encore généré",
- plan_refresh_text_initial:"Génère ton premier plan quand tu es prêt. Rien n'est envoyé avant ta demande ; ensuite le plan est renouvelé chaque semaine.",
+ plan_refresh_text_initial:"Génère ton premier plan quand tu es prêt. Rien n'est envoyé avant ta demande ; ensuite le plan est renouvelé chaque semaine en envoyant ton profil et ton historique.",
  plan_refresh_title_expired:"Ton plan doit être actualisé",
  plan_refresh_text_expired:"Le plan enregistré ne couvre plus aujourd'hui. Il est renouvelé chaque semaine : ton profil et ton historique de séances sont envoyés au serveur des plans.",
  plan_refresh_btn:"Actualiser le plan",
@@ -1242,7 +1242,7 @@ en: {
  plan_session_done_label:"Session done", plan_rest_time:"Rest time", plan_recent_history:"Recent history",
  plan_view_full_history:"See full history",
  plan_refresh_title_initial:"Your plan hasn't been generated yet",
- plan_refresh_text_initial:"Generate your first plan when you're ready. Nothing is sent until you ask; after that the plan is renewed every week.",
+ plan_refresh_text_initial:"Generate your first plan when you're ready. Nothing is sent until you ask; after that the plan is renewed every week by sending your profile and history.",
  plan_refresh_title_expired:"Your plan needs a refresh",
  plan_refresh_text_expired:"The saved plan no longer covers today. It is renewed every week: your profile and session history are sent to the plan server.",
  plan_refresh_btn:"Refresh plan",
@@ -1377,7 +1377,7 @@ es: {
  plan_session_done_label:"Sesión completada", plan_rest_time:"Tiempo de descanso", plan_recent_history:"Historial reciente",
  plan_view_full_history:"Ver historial completo",
  plan_refresh_title_initial:"Tu plan aún no está generado",
- plan_refresh_text_initial:"Genera tu primer plan cuando estés listo. No se envía nada antes de que lo pidas; después el plan se renueva cada semana.",
+ plan_refresh_text_initial:"Genera tu primer plan cuando estés listo. No se envía nada antes de que lo pidas; después el plan se renueva cada semana enviando tu perfil y tu historial.",
  plan_refresh_title_expired:"Tu plan necesita actualizarse",
  plan_refresh_text_expired:"El plan guardado ya no cubre hoy. Se renueva cada semana: tu perfil y tu historial de sesiones se envían al servidor de planes.",
  plan_refresh_btn:"Actualizar plan",
@@ -1810,12 +1810,20 @@ function normalizeAIPlan(ai){
 }
 
 let planAIRegenInFlight = false;
+let pendingPlanRegen = null;
 async function regeneratePlanFromAI(reason='regular', force=false, retry=false){
   if(!planProfile) return null;
-  if(planAIRegenInFlight) return null;
+  if(planAIRegenInFlight){
+    if(force && !retry || reason==='recalibration' || reason==='initial') pendingPlanRegen={reason};
+    return null;
+  }
   // Semaine déjà établie : une fin de séance, un ressenti ou des pompes libres ne la changent pas (pris en compte la
   // semaine suivante). Seuls une création, un nouveau maximum ou un changement de jours la refont.
   if(!force && reason!=='initial' && reason!=='recalibration' && planCoversToday()) return planProfile.aiPlan;
+  if(planProfile.aiPlan && !planCoversToday() && reason!=='initial' && reason!=='recalibration'){
+    missedPlanDates('').forEach(recordSkippedPlanDay);
+    if(newWeekReason()==='was_easy' && reason!=='was_hard') reason='was_easy';
+  }
   planAIRegenInFlight = true;
   const ctx = buildPlanPromptContext();
   const payload = {
@@ -1851,6 +1859,8 @@ async function regeneratePlanFromAI(reason='regular', force=false, retry=false){
     if(typeof renderPlanTab==='function') renderPlanTab();
     if(typeof renderHomeTab==='function') renderHomeTab();
     planAIRegenInFlight = false;
+    const pending=pendingPlanRegen; pendingPlanRegen=null;
+    if(pending) setTimeout(()=>regeneratePlanFromAI(pending.reason, true).catch(()=>{}), 0);
   }
 }
 
@@ -1903,10 +1913,11 @@ function missedPlanDates(fromIso){
 }
 function countMissedSessionsThisWeek(){ return missedPlanDates(weekStartIso(toLocalDateStr(new Date()))).length; }
 // Ajustements d'affichage : reprise après un arrêt, sinon séance manquée dans la semaine. Le plan stocké reste intact.
-function applyPlanAdjustments(sets){
+function applyPlanAdjustments(sets, dateIso){
   const back=applyReturnAdjustment(sets);
   if(back.note) return back;
-  const missed=countMissedSessionsThisWeek();
+  const thisWeek=weekStartIso(dateIso||toLocalDateStr(new Date()))===weekStartIso(toLocalDateStr(new Date()));
+  const missed=thisWeek ? countMissedSessionsThisWeek() : 0;
   if(!missed || !sets || !sets.length) return back;
   const factor=missed>=2 ? 0.85 : 0.90;
   return {sets:sets.map(v=>Math.max(2,Math.round(v*factor))), note:t('plan_note_missed_week')};
@@ -1925,7 +1936,7 @@ function shouldRetryLocalPlan(){
   const plan=planProfile.aiPlan;
   if(plan.source!=='local' || Date.now()-lastPlanRetryAt<600000) return false;
   const monday=weekStartIso(toLocalDateStr(new Date()));
-  return !workouts.some(w=>w && w.source==='plan' && !w.skipped && Number(w.total)>0 && w.isoDate>=monday);
+  return !workouts.some(w=>w && w.source==='plan' && !w.skipped && Number(w.total)>0 && (w.isoDate>=monday || w.targetDate>=monday));
 }
 // Nouvelle semaine (ou plan périmé) : un nouveau plan est demandé. Jamais pendant une séance.
 function ensureWeekPlan(){
@@ -1936,20 +1947,24 @@ function ensureWeekPlan(){
     regeneratePlanFromAI(planProfile.aiPlan.reason || 'regular', true, true).catch(()=>{});
     return;
   }
-  // Toutes les séances manquées de l'ancien plan sont mémorisées (calendrier, et contexte envoyé à l'IA).
-  missedPlanDates('').forEach(recordSkippedPlanDay);
   lastPlanRetryAt=Date.now();
   regeneratePlanFromAI(newWeekReason()).catch(()=>{});
 }
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') ensureWeekPlan(); });
-window.addEventListener('online',()=>ensureWeekPlan());
+let planRenderedDay=toLocalDateStr(new Date());
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible') return;
+  const today=toLocalDateStr(new Date());
+  if(today!==planRenderedDay && !planStarting && !planSessionActive && !sessionActive){ planRenderedDay=today; renderPlanTab(); renderHomeTab(); }
+  ensureWeekPlan();
+});
+window.addEventListener('online',()=>{ lastPlanRetryAt=Math.min(lastPlanRetryAt, Date.now()-540000); ensureWeekPlan(); }); // réseau instable : 1 essai par minute au plus
 window.addEventListener('load',()=>setTimeout(ensureWeekPlan,1500));
 // Reprise après un arrêt : ni le serveur ni le calcul de secours ne tenaient compte d'une longue absence.
 // Après RETURN_BREAK_DAYS jours sans aucune pompe, le volume est plafonné à une part de ce que faisait la personne
 // avant l'arrêt ; chaque semaine, cette part gagne 5 points par jour de séance fait les semaines précédentes.
 // Le plan stocké n'est pas modifié.
 function computeReturnState(){
-  const RETURN_BREAK_DAYS=10, RETURN_WINDOW_DAYS=28;
+  const RETURN_BREAK_DAYS=10, RETURN_WINDOW_DAYS=56;
   const today=toLocalDateStr(new Date());
   const gap=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);
   const past=[...new Set(workouts.filter(w=>w && w.isoDate && Number(w.total)>0 && w.isoDate<today).map(w=>w.isoDate))].sort();
@@ -1957,10 +1972,13 @@ function computeReturnState(){
   for(let i=past.length-1;i>=0;i--){
     if(gap(past[i],next)>=RETURN_BREAK_DAYS){ before=past[i]; days=gap(past[i],next); break; }
     next=past[i];
-    if(gap(next,today)>RETURN_WINDOW_DAYS) return null;
+    if(gap(next,weekStartIso(today))>RETURN_WINDOW_DAYS) return null;
   }
   if(!before) return null;
-  const done=new Set(workouts.filter(w=>w && w.source==='plan' && Number(w.total)>0 && w.isoDate>before && w.isoDate<weekStartIso(today)).map(w=>w.isoDate)).size;
+  const perWeek={};
+  new Set(workouts.filter(w=>w && w.source==='plan' && Number(w.total)>0 && w.isoDate>before && w.isoDate<weekStartIso(today)).map(w=>w.isoDate))
+    .forEach(iso=>{ const k=weekStartIso(iso); perWeek[k]=Math.min(3,(perWeek[k]||0)+1); });
+  const done=Object.values(perWeek).reduce((a,b)=>a+b,0);
   const factor=(days>=45 ? 0.55 : days>=21 ? 0.70 : 0.85) + done*0.05;
   const ref=workouts.filter(w=>w && w.source==='plan' && !isStoppedSession(w) && Number(w.total)>0 && w.isoDate<=before)
     .sort((a,b)=>a.isoDate<b.isoDate?-1:1).slice(-5);
@@ -1982,7 +2000,7 @@ function getAIPlanForDate(dateIso){
   if(!day) return null;
   const out={...day, note:localizePlanNote(day.note)};
   if(out.sets && out.sets.length && dateIso>=toLocalDateStr(new Date())){
-    const back=applyPlanAdjustments(out.sets);
+    const back=applyPlanAdjustments(out.sets, dateIso);
     out.sets=back.sets;
     if(back.note) out.note=back.note;
   }
@@ -2021,7 +2039,7 @@ function applyAIPlanForToday(baseSets, ratio, targetDateIso){
     return {sets: [], restSeconds: 0, note: aiDay.note || '', ai:true, forcedRest:true};
   }
   if(aiDay && aiDay.sets && aiDay.sets.length) return {sets: aiDay.sets, restSeconds: aiDay.restSeconds || 60, note: aiDay.note || '', ai:true, forcedRest:false};
-  const back=applyPlanAdjustments(baseSets);
+  const back=applyPlanAdjustments(baseSets, targetDateIso);
   return {sets: back.sets, restSeconds: 60, note: back.note, ai:false, forcedRest:false};
 }
 
@@ -2080,7 +2098,7 @@ function buildFallbackAIPlan(reason='regular'){
   if(!planProfile) return null;
   const today=new Date();
   const recent=getRecentPlanWorkouts(14);
-  const adjustment=computeDailyPlanAdjustment(reason);
+  const adjustment=computeDailyPlanAdjustment(reason==='was_easy' ? 'regular' : reason);
   const ratio=adjustment.ratio;
   const maxReps=Number(planProfile.maxReps)||10;
   const days=planProfile.days && planProfile.days.length ? planProfile.days : [1,3,5];
@@ -2155,6 +2173,10 @@ function generateDailyTarget(maxReps, trainingIntensity, recentPerformanceRatio,
     sets = sets.map(v=>Math.max(2,Math.min(perSetCap,Math.round(v*factor))));
   }
   if(reason==='was_hard') sets = sets.map(v=>Math.max(2,Math.min(perSetCap,Math.round(v*0.85))));
+  if(reason==='was_easy'){
+    const boost=Math.min(1.1, dailyTotalCap/Math.max(1,sets.reduce((a,b)=>a+b,0)));
+    if(boost>1) sets = sets.map(v=>Math.min(perSetCap,Math.floor(v*boost+0.001)));
+  }
   return sets;
 }
 
@@ -2200,7 +2222,6 @@ function hasRecentHardSession(){
 
 function computeDailyPlanAdjustment(reason='regular'){
   if(!planProfile) return {ratio:1, daysPenalty:0, avgTotal:0, recentCount:0};
-  if(reason==='was_easy') return {ratio:1.15, daysPenalty:0, avgTotal:0, recentCount:0};
   const recentAll=getRecentPlanWorkouts(14);
   // BUGFIX : sans aucune séance, « 0 séance sur les attendues » faisait tomber un nouveau venu au plancher.
   // Base neutre, comme le serveur.
@@ -2210,15 +2231,17 @@ function computeDailyPlanAdjustment(reason='regular'){
   const recent=recentAll.filter(w=>w && w.difficulty!=='hard');
   const scheduledDays=Math.max(1,planProfile.days.length);
   const expectedSessions=Math.max(1,Math.round(scheduledDays*2));
-  const completionRate=Math.min(recent.length/expectedSessions,1.25);
+  // Une séance manquée n'est comptée qu'une fois (pénalité ci-dessous), pas aussi dans le taux de réalisation.
+  const since=isoPlusDays(toLocalDateStr(new Date()),-14);
+  const skipped=workouts.filter(w=>w && w.source==='plan' && w.skipped && w.isoDate>=since).length;
+  const completionRate=Math.min((recent.length+skipped)/expectedSessions,1.25);
   const avgTotal=recent.length ? recent.reduce((a,w)=>a+(Number(w.total)||0),0)/recent.length : planProfile.maxReps*2.0;
   const targetTotal=Math.max(1,planProfile.maxReps*2.2);
   const intensityRatio=Math.min(avgTotal/targetTotal,1.25);
-  const gapDays = recentAll.length>=2 ? Math.max(0, Math.round((new Date(recentAll[0].isoDate)-new Date(recentAll[1].isoDate))/86400000)-1) : 0;
-  const skippedPenalty = hasSkippedRecentPlanDay() ? 0.08 : 0;
-  const daysPenalty = Math.min(gapDays*0.03 + skippedPenalty, 0.15);
+  // BUGFIX : l'écart entre les deux dernières séances pénalisait un rythme normal (lun/mer/ven), et s'ajoutait aux manques.
+  const daysPenalty = hasSkippedRecentPlanDay() ? 0.08 : 0;
   let ratio=(completionRate*0.45 + intensityRatio*0.55) - daysPenalty;
-  ratio=Math.max(0.62,Math.min(ratio,1.18));
+  ratio=Math.max(0.85,Math.min(ratio,1.18)); // même plancher que le serveur
   if(reason==='was_hard') ratio=Math.min(ratio,1.0);
   return {ratio, daysPenalty, avgTotal, recentCount:recent.length};
 }
@@ -2461,7 +2484,7 @@ function renderPlanTab(){
     displayTotal = todayCompleted ? (todayWorkout.total || displaySets.reduce((a,b)=>a+b,0)) : displaySets.reduce((a,b)=>a+b,0);
     const finalTarget = (todayCompleted || todayStopped) ? (todayWorkout.target || plannedTotal) : plannedTotal;
     const doneTotal = (todayCompleted || todayStopped) ? (todayWorkout.total || 0) : 0;
-    window.lastTodayPlanSnapshot = {sets:displaySets.slice(), total:displayTotal, completed:todayCompleted, stopped:todayStopped, done:doneTotal, target:finalTarget};
+    window.lastTodayPlanSnapshot = {date:toLocalDateStr(new Date()), sets:displaySets.slice(), total:displayTotal, completed:todayCompleted, stopped:todayStopped, done:doneTotal, target:finalTarget};
     titleEl.innerHTML = todayCompleted
       ? `<span style="color:var(--primary);">✓ ${t('plan_session_done_label')}</span> · ${displaySets.length} ${t('training_series_unit')} · ${displayTotal} ${t('training_pushups')} ${t('home_total')}`
       : todayStopped
@@ -2708,7 +2731,7 @@ function renderPlanTab(){
           // sert donc plus qu'à l'edge case où le plan n'a pas encore été généré
           // pour un jour donné (ex: génération en cours ou échouée).
           const dIntensity = 2;
-          daySets=applyPlanAdjustments(generateDailyTarget(planProfile.maxReps, dIntensity, ratio)).sets;
+          daySets=applyPlanAdjustments(generateDailyTarget(planProfile.maxReps, dIntensity, ratio), toLocalDateStr(d)).sets;
         }
         total=daySets.reduce((a,b)=>a+b,0);
         setCountRow=daySets.length;
@@ -2887,7 +2910,7 @@ async function startPlanSessionInner(targetDateIso){
   let restSecondsForSession=60, safeSets;
   const snap = window.lastTodayPlanSnapshot;
   const isTodayStart = !targetDateIso || targetDateIso===toLocalDateStr(new Date());
-  if(isTodayStart && snap && !snap.completed && Array.isArray(snap.sets) && snap.sets.length){
+  if(isTodayStart && snap && snap.date===toLocalDateStr(new Date()) && !snap.completed && Array.isArray(snap.sets) && snap.sets.length){
     // Réutilise exactement les sets déjà affichés dans "Séance du jour" pour garantir
     // que l'objectif enregistré corresponde toujours à celui annoncé à l'utilisateur
     // (évite tout écart si le plan a été régénéré en arrière-plan entre-temps).
@@ -3070,6 +3093,10 @@ document.getElementById('savePlanSettingsBtn').addEventListener('click',()=>{
   // Ne régénère le plan que si les jours ont réellement changé -- sinon le
   // plan déjà généré (aiPlan) reste affiché tel quel, sans appel réseau inutile.
   const daysChanged = [...planProfile.days].sort().join(',') !== [...newDays].sort().join(',');
+  if(daysChanged && planProfile.aiPlan && Array.isArray(planProfile.aiPlan.days)){
+    const today=toLocalDateStr(new Date());
+    planProfile.aiPlan.days=planProfile.aiPlan.days.map(d=>d.date<today && !isChosenPlanDay(d.date) ? {...d, sets:[]} : d);
+  }
   planProfile.days=newDays;
   savePlan(planProfile);
   renderPlanTab();
