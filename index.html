@@ -1735,7 +1735,6 @@ async function manualPlanRefresh(){
   const st=getPlanRefreshStatus();
   if(!st.needed){ renderPlanRefreshBanners(); return; }
   missedPlanDates('').forEach(recordSkippedPlanDay);
-  if(st.missedIso) recordSkippedPlanDay(st.missedIso);
   try{ await regeneratePlanFromAI(st.kind==='expired' ? newWeekReason() : st.reason); }catch(e){}
   renderPlanRefreshBanners();
 }
@@ -1962,7 +1961,7 @@ window.addEventListener('load',()=>setTimeout(ensureWeekPlan,1500));
 // Reprise après un arrêt : ni le serveur ni le calcul de secours ne tenaient compte d'une longue absence.
 // Après RETURN_BREAK_DAYS jours sans aucune pompe, le volume est plafonné à une part de ce que faisait la personne
 // avant l'arrêt ; chaque semaine, cette part gagne 5 points par jour de séance fait les semaines précédentes.
-// Le plan stocké n'est pas modifié.
+// Gain limité à 15 points par semaine ; la reprise n'est plus suivie au-delà de 8 semaines. Le plan stocké n'est pas modifié.
 function computeReturnState(){
   const RETURN_BREAK_DAYS=10, RETURN_WINDOW_DAYS=56;
   const today=toLocalDateStr(new Date());
