@@ -1907,14 +1907,16 @@ function fitPlanToWeek(plan, previous){
   const past=(previous && Array.isArray(previous.days) ? previous.days : []).filter(d=>d.date>=monday && d.date<today);
   return {...plan, days:past.concat(fresh.sort((a,b)=>a.date<b.date?-1:1))};
 }
-function countMissedSessionsThisWeek(){
+// Jours du plan, depuis fromIso jusqu'à hier, où la séance prévue n'a pas été faite.
+function missedPlanDates(fromIso){
   const plan=planProfile && planProfile.aiPlan;
-  if(!plan || !Array.isArray(plan.days)) return 0;
-  const today=toLocalDateStr(new Date()), monday=weekStartIso(today);
+  if(!plan || !Array.isArray(plan.days)) return [];
+  const today=toLocalDateStr(new Date());
   const start=planProfile.startDate ? toLocalDateStr(new Date(planProfile.startDate)) : '';
-  return plan.days.filter(d=>d.date>=monday && d.date<today && d.date>start && d.sets.length && isChosenPlanDay(d.date) && !isSkipDismissedForDate(d.date)
-    && !workouts.some(w=>w && w.source==='plan' && Number(w.total)>0 && (w.targetDate||w.isoDate)===d.date)).length;
+  return plan.days.filter(d=>d.date>=fromIso && d.date<today && d.date>start && d.sets.length && isChosenPlanDay(d.date) && !isSkipDismissedForDate(d.date)
+    && !workouts.some(w=>w && w.source==='plan' && Number(w.total)>0 && (w.targetDate||w.isoDate)===d.date)).map(d=>d.date);
 }
+function countMissedSessionsThisWeek(){ return missedPlanDates(weekStartIso(toLocalDateStr(new Date()))).length; }
 // Ajustements d'affichage : reprise après un arrêt, sinon séance manquée dans la semaine. Le plan stocké reste intact.
 function applyPlanAdjustments(sets){
   const back=applyReturnAdjustment(sets);
@@ -1927,8 +1929,8 @@ function applyPlanAdjustments(sets){
 // Nouvelle semaine (ou plan périmé) : un nouveau plan est demandé une fois.
 function ensureWeekPlan(){
   if(!planProfile || !planProfile.aiPlan || planAIRegenInFlight || planCoversToday()) return;
-  const missed=getMissedPlanDayToRecord();
-  if(missed) recordSkippedPlanDay(missed);
+  // Toutes les séances manquées de l'ancien plan sont mémorisées (calendrier, et contexte envoyé à l'IA).
+  missedPlanDates('').forEach(recordSkippedPlanDay);
   regeneratePlanFromAI('regular').catch(()=>{});
 }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') ensureWeekPlan(); });
