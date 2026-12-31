@@ -1007,6 +1007,7 @@ else if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) document.body.classList.a
 // un chemin qui a réellement besoin de la caméra.
 const APP_I18N = {
 fr: {
+ detail_save:"Enregistrer", detail_delete:"Supprimer",
  nav_home:"Accueil", nav_plan:"Plan", nav_free:"Libre", nav_calendar:"Calendrier", nav_stats:"Stats", nav_profile:"Profil",
  loading_text:"Chargement", landscape_rotate:"Tournez votre téléphone", landscape_sub:"Push-up fonctionne uniquement en mode portrait.",
  pwa_install_hint_title:"Installer Push-Up", pwa_install_hint_body:"Ajoutez Push-Up à votre écran d'accueil pour y accéder plus rapidement et profiter pleinement de l'application. Appuyez sur Partager, puis Sur l'écran d'accueil.", pwa_install_hint_dismiss:"Ne plus afficher",
@@ -1143,6 +1144,7 @@ fr: {
  phase_done:"Terminé", training_sets_completed:"Set(s) réalisé(s)", training_validate_finish:"Valider et terminer l'entraînement", training_series_label:"SÉRIE"
 },
 en: {
+ detail_save:"Save", detail_delete:"Delete",
  nav_home:"Home", nav_plan:"Plan", nav_free:"Free", nav_calendar:"Calendar", nav_stats:"Stats", nav_profile:"Profile",
  loading_text:"Loading", landscape_rotate:"Turn your phone", landscape_sub:"Push-up only works in portrait mode.",
  pwa_install_hint_title:"Install Push-Up", pwa_install_hint_body:"Add Push-Up to your Home Screen for faster access and the full app experience. Tap Share, then Add to Home Screen.", pwa_install_hint_dismiss:"Don't show again",
@@ -1279,6 +1281,7 @@ en: {
  phase_done:"Done", training_sets_completed:"Set(s) completed", training_validate_finish:"Confirm and finish workout", training_series_label:"SET"
 },
 es: {
+ detail_save:"Guardar", detail_delete:"Eliminar",
  nav_home:"Inicio", nav_plan:"Plan", nav_free:"Libre", nav_calendar:"Calendario", nav_stats:"Stats", nav_profile:"Perfil",
  loading_text:"Cargando", landscape_rotate:"Gira tu teléfono", landscape_sub:"Push-up solo funciona en modo vertical.",
  pwa_install_hint_title:"Instalar Push-Up", pwa_install_hint_body:"Añade Push-Up a tu pantalla de inicio para acceder más rápidamente y disfrutar de toda la experiencia de la aplicación. Toca Compartir y luego Añadir a pantalla de inicio.", pwa_install_hint_dismiss:"No volver a mostrar",
@@ -4253,6 +4256,22 @@ document.getElementById('calNextMonth').addEventListener('click',()=>{
   renderCalendar();
 });
 
+// BUGFIX : un fichier de sauvegarde est un contenu extérieur. Ses champs étaient enregistrés tels quels puis insérés dans
+// la page (injection de code possible), et une entrée mal formée bloquait ensuite les écrans à chaque ouverture.
+function sanitizeImportedWorkouts(list){
+  const text = v => String(v).replace(/[<>]/g,'').slice(0,60);
+  const count = v => Math.max(0, Math.min(100000, Math.round(Number(v)||0)));
+  return list.filter(w=>w && typeof w==='object' && !Array.isArray(w)).map(w=>{
+    const out={};
+    Object.keys(w).forEach(k=>{ const v=w[k]; if(typeof v==='string') out[k]=text(v); else if(typeof v==='number' || typeof v==='boolean' || v===null) out[k]=v; });
+    if(out.isoDate!==undefined && !/^\d{4}-\d{2}-\d{2}$/.test(out.isoDate)) delete out.isoDate;
+    out.total=count(w.total);
+    if(out.target!==undefined && out.target!==null) out.target=count(out.target);
+    out.sets=(Array.isArray(w.sets)?w.sets:[]).filter(x=>x && typeof x==='object').map((x,i)=>({set:count(x.set)||i+1, reps:count(x.reps)}));
+    return out;
+  });
+}
+
 function openCalendarDetail(iso){
   // On ne montre/édite jamais les marqueurs "jour manqué" ici : ils n'ont ni
   // sets ni reps réels (Math.max sur un tableau vide produirait -Infinity).
@@ -4262,21 +4281,22 @@ function openCalendarDetail(iso){
   document.getElementById('calendarDetailDate').textContent=dateLabel.charAt(0).toUpperCase()+dateLabel.slice(1);
   let html='';
   dayWorkouts.forEach((w,wi)=>{
-    const maxReps=Math.max(...w.sets.map(s=>s.reps),1);
-    const bars=w.sets.map((s,si)=>`<div class="bar-item">
-        <div class="bar-value"><input type="number" min="0" data-workout-idx="${w.idx}" data-set-idx="${si}" class="edit-rep-input" value="${s.reps}" style="width:2.4rem;text-align:center;background:transparent;border:none;color:inherit;font-size:.75rem;font-weight:700;"></div>
+    const sets=w.sets||[];
+    const maxReps=Math.max(...sets.map(s=>s.reps),1);
+    const bars=sets.map((s,si)=>`<div class="bar-item">
+        <div class="bar-value"><input type="number" min="0" data-workout-idx="${w.idx}" data-set-idx="${si}" class="edit-rep-input" value="${Number(s.reps)||0}" style="width:2.4rem;text-align:center;background:transparent;border:none;color:inherit;font-size:.75rem;font-weight:700;"></div>
         <div class="bar-fill" style="height:${Math.max((s.reps/maxReps)*100,6)}%;"></div>
-        <div class="bar-label">S${s.set}</div>
+        <div class="bar-label">S${Number(s.set)||0}</div>
       </div>`).join('');
     html+=`<div style="margin-bottom:1rem;${wi>0?'padding-top:.8rem;border-top:1px solid var(--border);':''}">
       <div style="display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.8rem;">
-        <span>${w.date}${w.duration?' · '+w.duration:''}</span>
-        <strong style="color:var(--primary);" id="workoutTotal-${w.idx}">${w.total} pompes</strong>
+        <span>${escapeHtml(w.date||'')}${w.duration?' · '+escapeHtml(w.duration):''}</span>
+        <strong style="color:var(--primary);" id="workoutTotal-${w.idx}">${Number(w.total)||0} ${t('training_pushups')}</strong>
       </div>
       <div class="bar-chart">${bars}</div>
       <div style="display:flex;gap:.5rem;margin-top:.6rem;">
-        <button class="btn saveWorkoutEditBtn" data-workout-idx="${w.idx}" style="flex:1;font-size:.75rem;padding:.5rem;">Enregistrer</button>
-        <button class="btn btn-danger deleteWorkoutBtn" data-workout-idx="${w.idx}" style="flex:1;font-size:.75rem;padding:.5rem;">Supprimer</button>
+        <button class="btn saveWorkoutEditBtn" data-workout-idx="${w.idx}" style="flex:1;font-size:.75rem;padding:.5rem;">${t('detail_save')}</button>
+        <button class="btn btn-danger deleteWorkoutBtn" data-workout-idx="${w.idx}" style="flex:1;font-size:.75rem;padding:.5rem;">${t('detail_delete')}</button>
       </div>
     </div>`;
   });
@@ -4353,7 +4373,8 @@ function computeStreak(){
   let checkDate = dateSet.has(todayIso)?todayIso:(dateSet.has(yestIso)?yestIso:null);
   if(checkDate){
     current=1;
-    let d=new Date(checkDate);
+    // midi local : new Date('AAAA-MM-JJ') serait lu en UTC et reculerait d'un jour en Amérique.
+    let d=new Date(checkDate+'T12:00:00');
     while(true){
       d.setDate(d.getDate()-1);
       const iso=toLocalDateStr(d);
@@ -4671,7 +4692,7 @@ document.getElementById('importFileInput').addEventListener('change',(e)=>{
       if(!Array.isArray(data.workouts)) throw new Error('format invalide');
       if(!await customConfirm(t('confirm_import').replace('{count}',data.workouts.length))) return;
       workouts.length=0;
-      data.workouts.forEach(w=>workouts.push(w));
+      sanitizeImportedWorkouts(data.workouts).forEach(w=>workouts.push(w));
       saveHistory();
       renderCalendar();
       renderStats();
