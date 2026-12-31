@@ -1726,7 +1726,7 @@ function computePlanRegenSignature(virtualSkipIso){
 function getPlanRefreshStatus(){
   if(!planProfile) return {needed:false, kind:'none'};
   const missedIso=getMissedPlanDayToRecord();
-  const covers=!!(planProfile.aiPlan && getAIPlanForDate(toLocalDateStr(new Date())));
+  const covers=!!(planProfile.aiPlan && Array.isArray(planProfile.aiPlan.days) && planProfile.aiPlan.days.some(d=>d.date===toLocalDateStr(new Date())));
   if(!covers){
     return planProfile.aiPlan ? {needed:true, kind:'expired', reason:'regular', missedIso} : {needed:true, kind:'initial', reason:'initial', missedIso};
   }
@@ -1882,7 +1882,16 @@ function localizePlanNote(note){
   const key=PLAN_NOTE_KEYS.find(k=>Object.values(APP_I18N).some(lang=>lang[k]===note));
   return key ? t(key) : note;
 }
+// Les jours cochés priment : un jour non coché est un repos, même si le plan (serveur ou secours) y met des séries.
+// Exception : une séance de plan déjà faite ou commencée ce jour-là reste affichée.
+function isChosenPlanDay(dateIso){
+  const days=planProfile && planProfile.days;
+  if(!days || !days.length) return true;
+  if(days.includes(new Date(dateIso+'T12:00:00').getDay())) return true;
+  return workouts.some(w=>w && w.source==='plan' && !w.skipped && (w.targetDate===dateIso || (!w.targetDate && w.isoDate===dateIso)));
+}
 function getAIPlanForDate(dateIso){
+  if(!isChosenPlanDay(dateIso)) return null;
   const day=planProfile && planProfile.aiPlan && Array.isArray(planProfile.aiPlan.days)
     ? planProfile.aiPlan.days.find(d=>d.date===dateIso) || null
     : null;
@@ -2349,7 +2358,7 @@ function renderPlanTab(){
       setsEl.parentElement.insertBefore(restNoteCard, setsEl.nextSibling);
     }
   }else{
-    const intensity=planProfile.days.indexOf(todayDow)+1;
+    const intensity=2;
     const baseSets=generateDailyTarget(planProfile.maxReps,intensity,ratio);
     const aiToday=applyAIPlanForToday(baseSets, ratio);
     const sets=aiToday.sets;
@@ -2614,7 +2623,7 @@ function renderPlanTab(){
           // plan de l'IA (voir getNextCalendarDates(5) plus haut) : ce repli ne
           // sert donc plus qu'à l'edge case où le plan n'a pas encore été généré
           // pour un jour donné (ex: génération en cours ou échouée).
-          const dIntensity = planProfile.days.indexOf(d.getDay()) + 1;
+          const dIntensity = 2;
           daySets=generateDailyTarget(planProfile.maxReps, dIntensity, ratio);
         }
         total=daySets.reduce((a,b)=>a+b,0);
@@ -2787,12 +2796,8 @@ async function startPlanSessionInner(targetDateIso){
   if(!planProfile || !planProfile.maxReps) return;
   const isoDate = targetDateIso || toLocalDateStr(new Date());
   planSessionTargetDate = isoDate;
-  const targetDate = new Date(isoDate+'T00:00:00');
-  const dow = targetDate.getDay();
-  // Même formule d'intensité que celle utilisée pour afficher "27 pompes" dans la liste
-  // des 7 prochains jours : basée sur la position du jour dans le planning, pas sur un
-  // numéro de semaine qui donnait un total différent de celui annoncé à l'utilisateur.
-  const intensity = Math.max(1, planProfile.days.indexOf(dow)+1);
+  // Même intensité que la liste des prochains jours, pour annoncer et enregistrer le même total.
+  const intensity = 2;
   const adjustment=computeDailyPlanAdjustment();
   const ratio=Number.isFinite(adjustment.ratio) ? adjustment.ratio : 1;
   let restSecondsForSession=60, safeSets;
@@ -3089,8 +3094,7 @@ function initUserNicknameField(){
     const snap=window.lastTodayPlanSnapshot;
     if(goalPreview){
       if(snap && Array.isArray(snap.sets) && snap.sets.length>0 && snap.total>0){
-        const todayDow=new Date().getDay();
-        const intensity=tmpDays.indexOf(todayDow)+1;
+        const intensity=2;
         const initialRatio=computeDailyPlanAdjustment('initial').ratio;
         const initialSets=generateDailyTarget(tmpMaxReps, intensity, initialRatio, 'initial');
         const initialTotal=initialSets.reduce((a,b)=>a+b,0);
