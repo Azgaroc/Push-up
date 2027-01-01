@@ -1151,7 +1151,7 @@ fr: {
  toast_plan_created:"Plan créé avec succès !", toast_create_plan_first:"Créez d'abord votre plan dans l'onglet plan.",
  toast_days_updated:"Jours d'entraînement mis à jour.",
  confirm_full_reset:"Réinitialisation complète : toutes vos données (plan, historique, séances, préférences) seront définitivement supprimées et l'application redémarrera comme neuve. continuer ?",
- toast_calendar_reset:"Calendrier réinitialisé.", toast_data_exported:"Données exportées.",
+ toast_calendar_reset:"Calendrier réinitialisé.", toast_data_exported:"Données exportées.", toast_backup_unavailable_app:"Sauvegarde impossible dans l’application Android : aucun fichier n’est créé. Ne la désinstallez pas, vos données seraient perdues.", confirm_full_reset_unconfirmed:"Le serveur n’a pas confirmé l’arrêt des rappels : vous pourriez encore en recevoir. Supprimer quand même les données ?",
  toast_data_imported:"Données importées avec succès.", toast_invalid_file:"Fichier invalide, import annulé.",
  toast_plan_finished:"Plan terminé : {count} pompes enregistrées !", toast_session_stopped:"Séance arrêtée : {count} pompes enregistrées.",
  toast_record_session:"Bravo ! Nouveau record de séance : {count} pompes. 🎉", toast_record_set:"Nouveau record sur une série : {count} pompes ! 💪",
@@ -1286,7 +1286,7 @@ en: {
  toast_plan_created:"Plan created successfully!", toast_create_plan_first:"First create your plan in the plan tab.",
  toast_days_updated:"Training days updated.",
  confirm_full_reset:"Full reset: all your data (plan, history, sessions, preferences) will be permanently deleted and the app will restart fresh. continue?",
- toast_calendar_reset:"Calendar reset.", toast_data_exported:"Data exported.",
+ toast_calendar_reset:"Calendar reset.", toast_data_exported:"Data exported.", toast_backup_unavailable_app:"Backup is not possible in the Android app: no file is created. Do not uninstall it, your data would be lost.", confirm_full_reset_unconfirmed:"The server did not confirm that reminders are off: you may still receive some. Delete the data anyway?",
  toast_data_imported:"Data imported successfully.", toast_invalid_file:"Invalid file, import cancelled.",
  toast_plan_finished:"Plan complete: {count} push-ups recorded!", toast_session_stopped:"Session stopped: {count} push-ups recorded.",
  toast_record_session:"Great job! New session record: {count} push-ups. 🎉", toast_record_set:"New personal best on a set: {count} push-ups! 💪",
@@ -1421,7 +1421,7 @@ es: {
  toast_plan_created:"¡Plan creado con éxito!", toast_create_plan_first:"Primero crea tu plan en la pestaña plan.",
  toast_days_updated:"Días de entrenamiento actualizados.",
  confirm_full_reset:"Restablecimiento completo: todos tus datos (plan, historial, sesiones, preferencias) se eliminarán permanentemente y la app se reiniciará desde cero. ¿continuar?",
- toast_calendar_reset:"Calendario reiniciado.", toast_data_exported:"Datos exportados.",
+ toast_calendar_reset:"Calendario reiniciado.", toast_data_exported:"Datos exportados.", toast_backup_unavailable_app:"No se puede hacer la copia en la aplicación Android: no se crea ningún archivo. No la desinstales, perderías tus datos.", confirm_full_reset_unconfirmed:"El servidor no ha confirmado la parada de los recordatorios: podrías seguir recibiéndolos. ¿Borrar los datos igualmente?",
  toast_data_imported:"Datos importados con éxito.", toast_invalid_file:"Archivo no válido, importación cancelada.",
  toast_plan_finished:"Plan completado: ¡{count} flexiones registradas!", toast_session_stopped:"Sesión detenida: {count} flexiones registradas.",
  toast_record_session:"¡Bien hecho! Nuevo récord de sesión: {count} flexiones. 🎉", toast_record_set:"¡Nuevo récord en una serie: {count} flexiones! 💪",
@@ -3139,7 +3139,7 @@ document.getElementById('savePlanSettingsBtn').addEventListener('click',()=>{
 });
 const goToPlanFromProfileBtn=document.getElementById('goToPlanFromProfileBtn');
 if(goToPlanFromProfileBtn) goToPlanFromProfileBtn.addEventListener('click',()=>{
-  document.querySelector('.tab-btn[data-tab="plan"]').click();
+  goToTab('plan'); // BUGFIX : visait un bouton d'onglet qui n'existe plus
 });
 document.getElementById('resetPlanBtn').addEventListener('click',async()=>{
   if(!await customConfirm(t('confirm_reset_plan'))) return;
@@ -4871,11 +4871,29 @@ function renderProgressChart(byDay){
 document.getElementById('fullResetBtn').addEventListener('click', async ()=>{
   const confirmed = await customConfirm(t('confirm_full_reset'));
   if(!confirmed) return;
+  // BUGFIX : la suppression effaçait l'état local sans désinscrire les rappels, qui continuaient d'arriver.
+  if(!await stopRemindersBeforeWipe() && !await customConfirm(t('confirm_full_reset_unconfirmed'))) return;
   try{
     localStorage.clear();
   }catch(e){}
   location.reload();
 });
+// Vrai si aucun rappel n'était actif ou si le serveur a confirmé la désinscription.
+async function stopRemindersBeforeWipe(){
+  let ok=true;
+  try{
+    if(localStorage.getItem('cf_opt_in')) ok=(await cfUnregister()).ok;
+    if(pushNotifEnabled || localStorage.getItem('pref_push_endpoint') || localStorage.getItem('pref_push_fcm_token')){
+      ok=(await disablePushNotifications()) && ok;
+      pushNotifEnabled=false;
+      notifSyncState='idle';
+      localStorage.setItem('pref_push_notif','off');
+      localStorage.removeItem('pref_push_confirmed');
+      updateNotifBtnUI();
+    }
+  }catch(e){ ok=false; }
+  return ok;
+}
 document.getElementById('resetCalendarBtn').addEventListener('click',async()=>{
   if(!await customConfirm(t('confirm_reset_calendar'))) return;
   workouts.length=0;
@@ -4927,6 +4945,8 @@ function buildBackup(){
     restSeconds:document.getElementById('restSeconds').value};
 }
 function exportBackup(){
+  // BUGFIX : l'APK ignore ce téléchargement, le message annonçait pourtant « Données exportées ».
+  if(IS_NATIVE_APP){ showToast(t('toast_backup_unavailable_app'),8000); return; }
   const blob=new Blob([JSON.stringify(buildBackup(),null,2)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -5468,7 +5488,7 @@ function restTick(){
     if(restRemaining<=3 && restRemaining>=0 && !restBeepedSeconds.has(restRemaining)){
       restBeepedSeconds.add(restRemaining);
       playCountdownBeep(restRemaining);
-      if(navigator.vibrate) navigator.vibrate(restRemaining===0?[120,80,120,80,120,80,200]:100);
+      if(vibrationEnabled && navigator.vibrate) navigator.vibrate(restRemaining===0?[120,80,120,80,120,80,200]:100);
     }
   }
   if(remainingMs<=0){
@@ -5865,7 +5885,7 @@ function planRestTick(){
     if(planRestRemaining<=3 && planRestRemaining>=0 && !planRestBeepedSeconds.has(planRestRemaining)){
       planRestBeepedSeconds.add(planRestRemaining);
       playCountdownBeep(planRestRemaining);
-      if(navigator.vibrate) navigator.vibrate(planRestRemaining===0?[120,80,120,80,120,80,200]:100);
+      if(vibrationEnabled && navigator.vibrate) navigator.vibrate(planRestRemaining===0?[120,80,120,80,120,80,200]:100);
     }
   }
   if(remainingMs<=0){
