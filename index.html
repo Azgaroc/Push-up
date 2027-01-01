@@ -1640,6 +1640,8 @@ const countEl=$('count'),totalCountEl=$('totalCount'),setInfoEl=$('setInfo'),pha
 const toggleSessionBtn=$('toggleSession'),nextSetBtn=$('nextSet'),finishWorkoutBtn=$('finishWorkout');
 const targetRepsInput=$('targetReps'),restSecondsInput=$('restSeconds'),restPanel=$('restPanel'),restDisplay=$('restDisplay'),restText=$('restText'),skipRestBtn=$('skipRest'),resumeAfterRestBtn=$('resumeAfterRest');
 let detector=null,lastKeypoints=null,cameraReady=false,manualMode=false,sessionActive=false,restActive=false,calibrated=false,processing=false,rafId=null,stream=null,lastDetectAt=0;
+// cameraGeneration change à chaque arrêt : un démarrage encore en cours sait alors qu'il doit abandonner.
+let cameraGeneration=0,cameraLostWhileAway=false,cameraShownAt=0;
 // Distingue un refus explicite de permission caméra (message actionnable
 // possible : où réactiver) d'un autre échec (matériel absent/occupé, où
 // "autoriser dans les réglages" n'aiderait pas). Lu par startPlanSession()
@@ -3044,6 +3046,7 @@ function advancePlanSetAfterRest(){
   const sets = planSessionSets[0].sets;
   if(planSessionIndex >= sets.length){
     planSessionActive=false;
+    if(!sessionActive) releaseCamera();
     showToast(t('toast_plan_session_done'),3000);
     return;
   }
@@ -3930,6 +3933,7 @@ function goToTab(tabName){
   const targetBtn=document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
   const targetContent=document.getElementById('tab-'+tabName);
   if(!targetContent) return;
+  if(tabName!=='training' && tabName!=='plan' && !sessionActive && !restActive && !planSessionActive) releaseCamera();
   closeProfileAccordion();
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(t=>t.classList.add('hidden'));
@@ -5221,6 +5225,7 @@ async function detectLoop(ts){
 }
 
 function stopCameraResources(){
+  cameraGeneration++;
   cameraReady=false;
   if(rafId){cancelAnimationFrame(rafId);rafId=null;}
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
@@ -5233,28 +5238,64 @@ function stopCameraResources(){
 // handler était appelé plusieurs fois (notamment parce que
 // stopCameraResources() ci-dessus déclenche lui-même 'ended' en arrêtant
 // la piste — pas de boucle ni de double notification grâce à ce garde).
-function handleCameraTrackEnded(){
-  if(!stream) return;
+// BUGFIX : la caméra restait allumée (et la détection tournait) après la fin de la séance.
+function releaseCamera(){
   stopCameraResources();
-  manualMode=true;
-  cameraStatus.textContent=t('camera_detection_unavailable');
-  cameraDot.className='dot warn';
-  movementLabel.textContent=t('camera_manual_mode');
-  toggleSessionBtn.disabled=false; nextSetBtn.disabled=false; finishWorkoutBtn.disabled=false;
-  // Caméra perdue pendant une séance programmée : on poursuit en saisie manuelle, sans perdre les pompes déjà comptées.
+  lastKeypoints=null;
+  cameraLostWhileAway=false;
+  cameraStatus.textContent=t('training_camera_inactive');
+  cameraDot.className='dot';
+}
+// BUGFIX : Android retire la caméra quand l'application passe en arrière-plan ; elle restait en saisie manuelle
+// jusqu'au redémarrage. On la relance au retour si une séance est en cours.
+async function restoreCamera(){
+  if(!cameraLostWhileAway) return;
+  cameraLostWhileAway=false;
+  if(!(sessionActive||restActive||planSessionActive)){ releaseCamera(); return; }
+  await startCamera();
+  if(cameraReady){
+    resetTracking();
+    autoCalibrate();
+    if(sessionActive||planSessionActive) phaseEl.textContent=t('phase_in_progress');
+    return;
+  }
+  continuePlanManually();
+}
+// Caméra perdue pendant une séance programmée : on poursuit en saisie manuelle, sans perdre les pompes déjà comptées.
+function continuePlanManually(){
   if(planSessionActive && !planSessionManual){
     planSessionManual=true;
     planManualReps=Math.max(0, planSessionRepTarget-planSessionRemaining);
     syncPlanUI();
     updatePlanSessionUI();
   }
+}
+function handleCameraTrackEnded(){
+  if(!stream) return;
+  if(document.hidden || Date.now()-cameraShownAt<3000){
+    stopCameraResources();
+    lastKeypoints=null;
+    cameraLostWhileAway=true;
+    if(!document.hidden) restoreCamera();
+    return;
+  }
+  stopCameraResources();
+  manualMode=true;
+  cameraStatus.textContent=t('camera_detection_unavailable');
+  cameraDot.className='dot warn';
+  movementLabel.textContent=t('camera_manual_mode');
+  toggleSessionBtn.disabled=false; nextSetBtn.disabled=false; finishWorkoutBtn.disabled=false;
+  continuePlanManually();
   showToast(t('toast_camera_unavailable'),4500);
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
     if(stream) stream.getTracks().forEach(t=>t.enabled=false);
   } else {
+    cameraShownAt=Date.now();
+    if(stream && stream.getVideoTracks().some(t=>t.readyState==='ended')){ stopCameraResources(); cameraLostWhileAway=true; }
     if(stream) stream.getTracks().forEach(t=>t.enabled=true);
+    restoreCamera();
     try{ unlockIOSSilentSwitch(); }catch(e){}
   }
 });
@@ -5276,6 +5317,7 @@ function loadScriptTag(src){
     // dans l'ordre où ils ont été insérés ci-dessous — indispensable car
     // pose-detection dépend de tfjs-core/converter/backend-webgl déjà prêts.
     s.async=false;
+    s.dataset.cameraLib='1';
     s.onload=()=>resolve();
     s.onerror=()=>reject(new Error('Failed to load '+src));
     document.head.appendChild(s);
@@ -5283,12 +5325,18 @@ function loadScriptTag(src){
 }
 function loadCameraLibs(){
   if(cameraLibsPromise) return cameraLibsPromise;
-  cameraLibsPromise=Promise.all([
+  // BUGFIX : un échec réseau restait mémorisé, la caméra ne revenait qu'après rechargement de la page.
+  // On attend la fin des 4 chargements, puis on les retire tous avant un nouvel essai (ordre préservé).
+  document.querySelectorAll('script[data-camera-lib]').forEach(s=>s.remove());
+  cameraLibsPromise=Promise.allSettled([
     loadScriptTag('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.20.0/dist/tf-core.min.js'),
     loadScriptTag('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter@4.20.0/dist/tf-converter.min.js'),
     loadScriptTag('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.20.0/dist/tf-backend-webgl.min.js'),
     loadScriptTag('https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js')
-  ]);
+  ]).then(results=>{
+    const failed=results.find(r=>r.status==='rejected');
+    if(failed){ cameraLibsPromise=null; throw failed.reason; }
+  });
   return cameraLibsPromise;
 }
 // Préparation du détecteur (bibliothèques + modèle) sans toucher à la caméra : lancée à l'avance
@@ -5325,6 +5373,8 @@ function cameraPermissionDeniedMessage(){
 }
 async function openCamera(){
   if(stream) return;
+  manualMode=false; // chaque nouvel essai repart de zéro : un échec précédent ne bloque plus la caméra
+  const generation=cameraGeneration;
   try{
     cameraStatus.textContent=t('camera_loading_model');
     // BUGFIX Safari iOS : getUserMedia() doit être le tout PREMIER await de
@@ -5337,6 +5387,7 @@ async function openCamera(){
     // en général déjà en cours grâce au préchargement lancé à l'ouverture de
     // l'écran caméra — voir goToTab() — donc quasi instantané ici).
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:640},frameRate:{ideal:24,max:24}},audio:false});
+    if(generation!==cameraGeneration){ stream.getTracks().forEach(t=>t.stop()); stream=null; return; }
     // Détecte la coupure du flux en cours de séance (caméra reprise par une
     // autre app, déconnexion physique...) — un seul listener par piste,
     // jamais accumulé (voir analyse : if(stream) return; en tête de
@@ -5345,10 +5396,12 @@ async function openCamera(){
     stream.getVideoTracks()[0].addEventListener('ended', handleCameraTrackEnded);
     video.setAttribute('playsinline',true); video.setAttribute('webkit-playsinline',true); video.srcObject=stream; await video.play();
     await prepareDetector();
+    if(generation!==cameraGeneration) return;
     cameraReady=true; localStorage.setItem('cameraGranted','1'); cameraStatus.textContent=t('camera_active'); cameraDot.className='dot live'; movementLabel.textContent=t('camera_press_start'); const _eb=document.getElementById('enableCameraBtn'); if(_eb) _eb.classList.add('hidden');
     toggleSessionBtn.disabled=false; nextSetBtn.disabled=false; finishWorkoutBtn.disabled=false; phaseEl.textContent=t('training_ready');
     if(!rafId) rafId=requestAnimationFrame(detectLoop);
   }catch(e){
+    if(generation!==cameraGeneration) return;
     console.error('startCamera error', e && e.name ? e.name : '', e && e.message ? e.message : String(e));
     const isPermissionError = e && (e.name==='NotAllowedError' || e.name==='PermissionDeniedError' || e.name==='SecurityError');
     lastCameraDenialWasPermission = isPermissionError;
@@ -5508,6 +5561,7 @@ async function startPlanTraining(){
 
 async function finishPlanTraining(completed){
   planSessionActive=false;
+  if(!sessionActive) releaseCamera();
   stopRest();
   stopPlanRest();
   stopPlanSessionTimer();
@@ -5907,7 +5961,7 @@ toggleSessionBtn.addEventListener('click',async()=>{
   // BUGFIX Safari/perf : startCamera() n'est plus déclenché à l'ouverture de
   // l'écran (voir goToTab), seulement ici, au clic réel sur "Démarrer" —
   // c'est ce clic qui doit rester le déclencheur direct de getUserMedia().
-  if(!cameraReady && !manualMode){
+  if(!cameraReady && !sessionActive && toggleSessionBtn.dataset.countdownDone!=='1'){
     showToast(t('toast_camera_activating'),2000);
     await startCamera();
     if(!cameraReady && !manualMode){ showToast(t('toast_camera_denied'),4000); return; }
@@ -5932,6 +5986,7 @@ document.getElementById('confirmSet').addEventListener('click',()=>{confirmNextS
 finishWorkoutBtn.addEventListener('click',()=>{
   if(totalCount===0 && setCount===0 && !manualMode){
     sessionActive=false;
+    releaseCamera();
     toggleSessionBtn.textContent=t('phase_start_short');
     phaseEl.textContent=t('training_ready');
     resetSessionTimer();
@@ -5947,6 +6002,7 @@ function finalizeWorkout(finalSetReps){
   totalCount = totalCount - setCount + finalSetReps;
   if(totalCount<=0){
     setCount=0;totalCount=0;currentSet=1;completedSets=[];sessionActive=false;
+    releaseCamera();
     refreshHeader();
     resetTracking();
     resetSessionTimer();
@@ -5965,6 +6021,7 @@ function finalizeWorkout(finalSetReps){
     return;
   }
   stopRest();sessionActive=false;
+  releaseCamera();
   const now=new Date();
   const isoDate=toLocalDateStr(now);
   const durationMs=sessionStartTime?(Date.now()-sessionStartTime):0;
