@@ -4577,7 +4577,11 @@ function computeStreak(){
   // Un marqueur "jour manqué" ne doit jamais faire gonfler artificiellement le
   // streak (série de jours consécutifs) : sans ce filtre, un jour sans aucune
   // pompe pouvait compter comme un jour "actif".
-  const isoDates=[...new Set(workouts.filter(w=>w.isoDate && !isSkipMarker(w)).map(w=>w.isoDate))].sort();
+  const done=workouts.filter(w=>w.isoDate && !isSkipMarker(w));
+  // BUGFIX : une séance du plan faite en avance, ou terminée après minuit, tient aussi son jour prévu (targetDate),
+  // sinon la série retombait à zéro alors que l'application affichait la séance comme faite.
+  const planned=done.filter(w=>w.source==='plan' && Number(w.total)>0 && /^\d{4}-\d{2}-\d{2}$/.test(w.targetDate||''));
+  const isoDates=[...new Set(done.map(w=>w.isoDate).concat(planned.map(w=>w.targetDate)))].sort();
   if(!isoDates.length) return {current:0,best:0};
   const today=toLocalDateStr(new Date());
   const span=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000)+1;
