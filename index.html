@@ -4476,7 +4476,7 @@ function openCalendarDetail(iso){
   dayWorkouts.forEach((w,wi)=>{
     const sets=w.sets||[];
     const maxReps=Math.max(...sets.map(s=>s.reps),1);
-    const bars=sets.map((s,si)=>`<div class="bar-item">
+    const bars=sets.map((s,si)=>`<div class="bar-item" style="min-width:1.7rem;">
         <div class="bar-value"><input type="number" min="0" data-workout-idx="${w.idx}" data-set-idx="${si}" class="edit-rep-input" value="${Number(s.reps)||0}" style="width:100%;max-width:2.4rem;min-height:28px;padding:0;text-align:center;background:transparent;border:none;color:inherit;font-size:.75rem;font-weight:700;"></div>
         <div class="bar-fill" style="height:${Math.max((s.reps/maxReps)*100,6)}%;"></div>
         <div class="bar-label">S${Number(s.set)||0}</div>
@@ -4486,7 +4486,7 @@ function openCalendarDetail(iso){
         <span>${escapeHtml(w.date||'')}${w.duration?' · '+escapeHtml(w.duration):''}</span>
         <strong style="color:var(--primary);" id="workoutTotal-${w.idx}">${Number(w.total)||0} ${t('training_pushups')}</strong>
       </div>
-      <div class="bar-chart">${bars}</div>
+      <div class="bar-chart" style="overflow-x:auto;">${bars}</div>
       <div style="display:flex;gap:.5rem;margin-top:.6rem;">
         <button class="btn saveWorkoutEditBtn" data-workout-idx="${w.idx}" style="flex:1;font-size:.75rem;padding:.5rem;">${t('detail_save')}</button>
         <button class="btn btn-danger deleteWorkoutBtn" data-workout-idx="${w.idx}" style="flex:1;font-size:.75rem;padding:.5rem;">${t('detail_delete')}</button>
