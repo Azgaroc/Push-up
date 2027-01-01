@@ -99,7 +99,7 @@
     .history-list{display:grid;gap:.6rem}.history-item{padding:.85rem 1rem;border-radius:1rem;background:var(--surface2);display:flex;justify-content:space-between;gap:1rem;font-size:.92rem}.hidden{display:none!important}.rest-time{font-size:clamp(2.8rem,12vw,4rem);font-weight:700}.help p,.help li{color:var(--muted);font-size:.92rem}
     .modal-overlay{position:fixed;inset:0;background:rgba(10,10,10,.6);display:flex;align-items:center;justify-content:center;z-index:200;padding:1.5rem;}
     @keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1;}100%{transform:translateY(320px) rotate(540deg);opacity:0;}}
-    .modal-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.6rem;max-width:360px;width:100%;text-align:center;}
+    .modal-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.6rem;max-width:360px;width:100%;text-align:center;max-height:calc(100vh - 3rem);max-height:calc(100dvh - 3rem);overflow-y:auto;}
     .modal-count{font-size:clamp(3.5rem,16vw,5rem);font-weight:700;line-height:1;margin:.6rem 0;}
     .modal-stepper{display:flex;align-items:center;justify-content:center;gap:1.2rem;margin-top:.6rem;}
     .stepper-btn{font-size:1.6rem;font-weight:700;width:56px;height:56px;}
@@ -185,7 +185,7 @@
     .cal-day .cal-dot.cal-dot-empty{background:var(--muted);opacity:.4;}
     .cal-day .cal-count-badge{position:absolute;top:0px;right:2px;font-size:.5rem;background:var(--primary);color:var(--inv);border-radius:50%;width:13px;height:13px;display:flex;align-items:center;justify-content:center;}
     .bar-chart{display:flex;align-items:flex-end;gap:.4rem;height:110px;margin-top:.6rem;padding:0 .2rem;}
-    .bar-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:.25rem;}
+    .bar-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:.25rem;}
     .bar-fill{width:100%;background:var(--primary);border-radius:.3rem .3rem 0 0;min-height:4px;}
     .bar-value{font-size:.65rem;font-weight:700;}
     .bar-label{font-size:.6rem;color:var(--muted);}
@@ -4477,7 +4477,7 @@ function openCalendarDetail(iso){
     const sets=w.sets||[];
     const maxReps=Math.max(...sets.map(s=>s.reps),1);
     const bars=sets.map((s,si)=>`<div class="bar-item">
-        <div class="bar-value"><input type="number" min="0" data-workout-idx="${w.idx}" data-set-idx="${si}" class="edit-rep-input" value="${Number(s.reps)||0}" style="width:2.4rem;text-align:center;background:transparent;border:none;color:inherit;font-size:.75rem;font-weight:700;"></div>
+        <div class="bar-value"><input type="number" min="0" data-workout-idx="${w.idx}" data-set-idx="${si}" class="edit-rep-input" value="${Number(s.reps)||0}" style="width:100%;max-width:2.4rem;min-height:28px;padding:0;text-align:center;background:transparent;border:none;color:inherit;font-size:.75rem;font-weight:700;"></div>
         <div class="bar-fill" style="height:${Math.max((s.reps/maxReps)*100,6)}%;"></div>
         <div class="bar-label">S${Number(s.set)||0}</div>
       </div>`).join('');
